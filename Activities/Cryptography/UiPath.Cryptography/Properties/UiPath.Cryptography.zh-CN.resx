@@ -634,6 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>PGP 私钥的密码短语不正确。</value>
   </data>
+  <data name="PgpProviderNotInstalled" xml:space="preserve">
+    <value>PGP 不可用。PGP 活动以及加密活动的 PGP 选项需要 UiPath.Cryptography.Activities 包（扩展包），该包会将 OpenPGP 实现添加到 UiPath.Cryptography.Core.Activities 中。请安装该包，或使用其他算法。</value>
+  </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>提供的私钥与加密数据不匹配。请确保您使用的是正确的私钥。</value>
   </data>

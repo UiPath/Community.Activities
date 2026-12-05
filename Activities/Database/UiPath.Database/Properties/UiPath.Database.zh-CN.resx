@@ -129,6 +129,12 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>数据表中提供的列数必须与 DB 表中的列数匹配。</value>
   </data>
+  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
+    <value>数据库提供程序“{0}”不可用。请安装包含该提供程序的 UiPath.Database.Activities 包。</value>
+  </data>
+  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
+    <value>数据库提供程序“{0}”已安装，但无法加载：{1}请确保 UiPath.Database.Activities 和 UiPath.Database.Core.Activities 包的版本相同。</value>
+  </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>连接未初始化</value>
   </data>

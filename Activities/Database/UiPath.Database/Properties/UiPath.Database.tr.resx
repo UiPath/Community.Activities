@@ -129,6 +129,12 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>DataTable içindeki sağlanan sütun sayısı, DB tablosundaki sütun sayısıyla eşleşmelidir.</value>
   </data>
+  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
+    <value>Veritabanı sağlayıcısı &quot;{0}&quot; kullanılamıyor. Bu sağlayıcıyı içeren UiPath.Database.Activities paketini yükleyin.</value>
+  </data>
+  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
+    <value>&quot;{0}&quot; veritabanı sağlayıcısı kurulu ancak yüklenemedi: {1} UiPath.Database.Activities ve UiPath.Database.Core.Activities paketlerinin aynı sürümde olduğundan emin olun.</value>
+  </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>Bağlantı başlatılamadı</value>
   </data>

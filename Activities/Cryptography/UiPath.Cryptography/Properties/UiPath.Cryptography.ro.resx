@@ -634,6 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>Parola pentru cheia privată PGP este incorectă.</value>
   </data>
+  <data name="PgpProviderNotInstalled" xml:space="preserve">
+    <value>PGP nu este disponibil. Activitățile PGP și opțiunea PGP a activităților de criptare necesită pachetul UiPath.Cryptography.Activities (pachetul extins), care adaugă implementarea OpenPGP în UiPath.Cryptography.Core.Activities. Instalați-l sau utilizați alt algoritm.</value>
+  </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>Cheia privată furnizată nu corespunde datelor criptate. Asigurați-vă că folosiți cheia privată corectă.</value>
   </data>
