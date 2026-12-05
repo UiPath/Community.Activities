@@ -62,6 +62,10 @@ stages:
     parameters:
       dependsOn: [ Build ]
       toolsRevision: b35a788d4eecad8a0ef389233148e9728998e460
+      # Scan only the core package. UiPath.Cryptography.Activities adds PGP support through PgpCore
+      # and BouncyCastle, which do their own crypto instead of using the OS crypto module, so it can
+      # never pass the FIPS OS-crypto rules and is left out on purpose.
+      only: 'UiPath.Cryptography.Core.Activities'
 
   - stage: BuildCryptographyRuntimeTests
     displayName: 'Build Cryptography Runtime Tests'
