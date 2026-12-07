@@ -8,6 +8,7 @@ resources:
     - repository: studioWebTools
       type: github
       name: UiPath/StudioWeb-Tools
+      # Bootstrap ref only: the stage checks out toolsRevision below and runs the scanner from that commit.
       ref: refs/heads/main
       endpoint: UiPath
 
@@ -64,7 +65,8 @@ stages:
       toolsRevision: b35a788d4eecad8a0ef389233148e9728998e460
       # Scan only the core package. UiPath.Cryptography.Activities adds PGP support through PgpCore
       # and BouncyCastle, which do their own crypto instead of using the OS crypto module, so it can
-      # never pass the FIPS OS-crypto rules and is left out on purpose.
+      # never pass the FIPS OS-crypto rules and is left out on purpose. Update this id if the core
+      # package is renamed: the scan fails the build when no package matches it.
       only: 'UiPath.Cryptography.Core.Activities'
 
   - stage: BuildCryptographyRuntimeTests

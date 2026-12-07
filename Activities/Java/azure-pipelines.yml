@@ -8,6 +8,7 @@ resources:
     - repository: studioWebTools
       type: github
       name: UiPath/StudioWeb-Tools
+      # Bootstrap ref only: the stage checks out toolsRevision below and runs the scanner from that commit.
       ref: refs/heads/main
       endpoint: UiPath
 
