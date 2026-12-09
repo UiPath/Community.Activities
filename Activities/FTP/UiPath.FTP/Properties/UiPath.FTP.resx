@@ -141,4 +141,11 @@
   <data name="SecurePassword" xml:space="preserve">
     <value>Use secure string</value>
   </data>
+  <data name="FipsNoAllowedSftpAlgorithm" xml:space="preserve">
+    <value>The operating system is in FIPS mode, and the SFTP server offers no algorithm that is used in that mode. In FIPS mode the connection uses only FIPS approved algorithms that the operating system implements (ECDH key exchange, AES, HMAC-SHA2, ECDSA and RSA-SHA2 host keys) and does not use: {0}, or algorithms added by an extension.</value>
+    <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
+  </data>
+  <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
+    <value>The private key file could not be loaded. The operating system is in FIPS mode, where Ed25519 keys and keys in the encrypted OpenSSH format are not supported. Use an RSA or ECDSA key in PEM or PKCS#8 format.</value>
+  </data>
 </root>

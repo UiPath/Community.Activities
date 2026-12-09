@@ -3,6 +3,8 @@
     <TargetFrameworks>$(PortableFramework);$(WindowsFramework)</TargetFrameworks>
     <OutputPath>..\..\Output\Activities\FTP\</OutputPath>
   </PropertyGroup>
+
+  <Import Project="..\..\Shared\UiPath.Shared.Fips\UiPath.Shared.Fips.projitems" Label="Shared" />
   <ItemGroup Condition=" '$(TargetFramework)' == '$(WindowsFramework)' ">
     <PackageReference Include="System.Activities.Core.Presentation" />
   </ItemGroup>

@@ -97,6 +97,15 @@ namespace UiPath.Database.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The operating system is in FIPS mode, and the database provider "{0}" runs encryption outside the operating system's FIPS approved cryptography....
+        /// </summary>
+        public static string DatabaseProviderNotAllowedInFipsMode {
+            get {
+                return ResourceManager.GetString("DatabaseProviderNotAllowedInFipsMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The database provider "{0}" is not available. Install the UiPath.Database.Activities package, which includes it..
         /// </summary>
         public static string DatabaseProviderNotInstalled {

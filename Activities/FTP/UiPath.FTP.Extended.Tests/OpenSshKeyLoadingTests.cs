@@ -13,6 +13,7 @@ namespace UiPath.FTP.Extended.Tests
     /// Encrypted OpenSSH private keys (bcrypt_pbkdf) loaded through the options the SFTP session uses. The fixtures are
     /// throwaway keys made for these tests with <c>ssh-keygen -a 4 -N test-passphrase</c>; they protect nothing.
     /// </summary>
+    [Collection(UiPath.FTP.Extended.Tests.FipsModeCollection.Name)]
     public class OpenSshKeyLoadingTests
     {
         private const string Passphrase = "test-passphrase";
@@ -107,6 +108,51 @@ qgRK9LKg==
         {
             Assert.ThrowsAny<Exception>(() => Load(Ed25519Key, passphrase));
             Assert.ThrowsAny<Exception>(() => Load(RsaKey, passphrase));
+        }
+
+        [Theory]
+        [InlineData(nameof(Ed25519Key))]
+        [InlineData(nameof(RsaKey))]
+        public void SftpSession_LoadsTheEncryptedOpenSshKey_WhenFipsModeIsOff(string keyName)
+        {
+            using (UiPath.Shared.Fips.OperatingSystemFipsMode.OverrideForTests(false))
+            {
+                WithKeyFile(keyName, path => Assert.NotNull(new SftpSession(KeyConfiguration(path))));
+            }
+        }
+
+        [Theory]
+        [InlineData(nameof(Ed25519Key))]
+        [InlineData(nameof(RsaKey))]
+        public void SftpSession_RefusesTheEncryptedOpenSshKey_WhenFipsModeIsOn(string keyName)
+        {
+            using (UiPath.Shared.Fips.OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                WithKeyFile(keyName, path =>
+                {
+                    var exception = Assert.Throws<Renci.SshNet.Common.SshException>(() => new SftpSession(KeyConfiguration(path)));
+
+                    Assert.Equal(UiPath.FTP.Properties.Resources.FipsPrivateKeyNotLoaded, exception.Message);
+                    Assert.NotNull(exception.InnerException);
+                });
+            }
+        }
+
+        private static FtpConfiguration KeyConfiguration(string keyPath) =>
+            new FtpConfiguration("localhost") { Username = "user", ClientCertificatePath = keyPath, ClientCertificatePassword = Passphrase };
+
+        private static void WithKeyFile(string keyName, Action<string> test)
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"fips-{keyName}-{Guid.NewGuid():N}");
+            File.WriteAllText(path, keyName == nameof(Ed25519Key) ? Ed25519Key : RsaKey);
+            try
+            {
+                test(path);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
     }
 }

@@ -16,6 +16,7 @@ using UiPath.Database.BulkOps;
 using UiPath.Database.Extensibility;
 using UiPath.Database.Properties;
 using UiPath.Robot.Activities.Api;
+using UiPath.Shared.Fips;
 
 namespace UiPath.Database
 {
@@ -298,8 +299,20 @@ namespace UiPath.Database
         /// </summary>
         private DbConnection CreateConnectionOfOtherProvider(string providerName)
         {
+            // In FIPS mode no extra provider is used: the Oracle driver carries its own network encryption ciphers.
+            // Oracle is refused before the lookup, so its driver is never loaded.
+            bool fipsMode = OperatingSystemFipsMode.IsEnabled();
+            if (fipsMode && providerName.Equals(DatabaseConstants.OracleProvider, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException(string.Format(Resources.DatabaseProviderNotAllowedInFipsMode, providerName));
+
             _provider = DatabaseProviders.Find(providerName, out Exception loadError);
             _providerResolved = true;
+            if (_provider != null && fipsMode)
+            {
+                _provider = null;
+                throw new InvalidOperationException(string.Format(Resources.DatabaseProviderNotAllowedInFipsMode, providerName));
+            }
+
             if (_provider != null)
             {
                 _provider.Initialize();

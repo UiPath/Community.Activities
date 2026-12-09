@@ -20,10 +20,12 @@ namespace UiPath.Cryptography.Activities.Tests
     public class CacheMetadataWarningTests
     {
         // FIPS warning is emitted for algorithms that have no FIPS-compliant implementation.
-        // Today: RC2, Rijndael, ChaCha20Poly1305, PGP are not FIPS-compliant. Pinning a
+        // Today: DES, TripleDES, RC2, Rijndael, ChaCha20Poly1305, PGP are not FIPS-compliant. Pinning a
         // representative non-FIPS algorithm so a future change to the FIPS-compliance map
         // doesn't silently drop the warning.
         [Theory]
+        [InlineData(EncryptionAlgorithm.DES)]       // withdrawn
+        [InlineData(EncryptionAlgorithm.TripleDES)] // disallowed for encryption after 2023
         [InlineData(EncryptionAlgorithm.RC2)]
         [InlineData(EncryptionAlgorithm.Rijndael)]
         public void EncryptText_NonFipsAlgorithm_EmitsFipsWarning(EncryptionAlgorithm algorithm)
@@ -38,7 +40,6 @@ namespace UiPath.Cryptography.Activities.Tests
         [Theory]
         [InlineData(EncryptionAlgorithm.AESGCM)]    // FIPS-compliant
         [InlineData(EncryptionAlgorithm.AES)]       // FIPS-compliant
-        [InlineData(EncryptionAlgorithm.TripleDES)] // FIPS-compliant
         public void EncryptText_FipsAlgorithm_NoFipsWarning(EncryptionAlgorithm algorithm)
         {
             var activity = new EncryptText { Algorithm = algorithm };
