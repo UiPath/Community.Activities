@@ -9,7 +9,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using UiPath.FTP.Extensibility;
+using UiPath.FTP.Fips;
 using UiPath.FTP.Properties;
+using UiPath.Shared.Fips;
 
 namespace UiPath.FTP
 {
@@ -17,7 +19,12 @@ namespace UiPath.FTP
     {
         private readonly SftpClient _sftpClient;
 
+        // The algorithms removed because the operating system is in FIPS mode; null when it is not.
+        private readonly IReadOnlyList<string> _fipsRemovedAlgorithms;
+
         internal SftpClient Client => _sftpClient;
+
+        internal IReadOnlyList<string> FipsRemovedAlgorithms => _fipsRemovedAlgorithms;
 
         private const int DefaultFtpPort = 21;
         private const int DefaultProxyPort = 3128;
@@ -29,11 +36,20 @@ namespace UiPath.FTP
                 throw new ArgumentNullException(nameof(ftpConfiguration));
             }
 
-            // The extensions of this connection also apply to the private key file read below.
-            SftpCryptoRegistry cryptoRegistry = SftpCryptoRegistry.Create(
-                SftpCryptoExtensionDiscovery.Combine(ftpConfiguration.CryptoExtensions, ftpConfiguration.DiscoverCryptoExtensions));
+            bool fipsMode = OperatingSystemFipsMode.IsEnabled();
 
-            List<AuthenticationMethod> authMethods = BuildAuthenticationMethods(ftpConfiguration, cryptoRegistry.CreateKeyFileOptions());
+            // In FIPS mode no extension is used, so no algorithm outside the operating system's cryptography is loaded.
+            // Otherwise the extensions of this connection also apply to the private key file read below.
+            SftpCryptoRegistry cryptoRegistry = fipsMode
+                ? null
+                : SftpCryptoRegistry.Create(SftpCryptoExtensionDiscovery.Combine(ftpConfiguration.CryptoExtensions, ftpConfiguration.DiscoverCryptoExtensions));
+
+            if (fipsMode)
+            {
+                Trace.TraceInformation("The operating system is in FIPS mode: the SFTP connection uses only FIPS approved algorithms of the operating system and no crypto extension.");
+            }
+
+            List<AuthenticationMethod> authMethods = BuildAuthenticationMethods(ftpConfiguration, cryptoRegistry?.CreateKeyFileOptions() ?? new PrivateKeyFileOptions(), fipsMode);
 
             //Throw an error if we ended up with no authentication method
             if (authMethods.Count == 0)
@@ -42,7 +58,15 @@ namespace UiPath.FTP
             }
 
             ConnectionInfo connectionInfo = BuildConnectionInfo(ftpConfiguration, authMethods);
-            cryptoRegistry.ApplyTo(connectionInfo);
+            // No registry exactly in FIPS mode (see above).
+            if (cryptoRegistry is null)
+            {
+                _fipsRemovedAlgorithms = SftpFipsPolicy.Restrict(connectionInfo);
+            }
+            else
+            {
+                cryptoRegistry.ApplyTo(connectionInfo);
+            }
 
             TimeSpan? timeoutSpan = ftpConfiguration.Timeout != null
                 ? TimeSpan.FromMilliseconds(ftpConfiguration.Timeout.Value)
@@ -61,7 +85,7 @@ namespace UiPath.FTP
             }
         }
 
-        private static List<AuthenticationMethod> BuildAuthenticationMethods(FtpConfiguration ftpConfiguration, PrivateKeyFileOptions keyFileOptions)
+        private static List<AuthenticationMethod> BuildAuthenticationMethods(FtpConfiguration ftpConfiguration, PrivateKeyFileOptions keyFileOptions, bool fipsMode)
         {
             var authMethods = new List<AuthenticationMethod>();
 
@@ -74,9 +98,13 @@ namespace UiPath.FTP
             //Add private key authentication method if private key is provided
             if (!String.IsNullOrEmpty(ftpConfiguration.ClientCertificatePath))
             {
-                PrivateKeyFile keyFile = new PrivateKeyFile(ftpConfiguration.ClientCertificatePath, ftpConfiguration.ClientCertificatePassword, certificateFileName: null, options: keyFileOptions);
-                var keyFiles = new[] { keyFile };
-                authMethods.Add(new PrivateKeyAuthenticationMethod(ftpConfiguration.Username, keyFiles));
+                PrivateKeyFile keyFile = LoadPrivateKeyFile(ftpConfiguration, keyFileOptions, fipsMode);
+
+                // In FIPS mode the client signs only with RSA-SHA2 or ECDSA, never with ssh-rsa (RSA with SHA-1).
+                IPrivateKeySource key = fipsMode
+                    ? SftpFipsKeyFile.RestrictSignatures(keyFile) ?? throw new SshException(Resources.FipsPrivateKeyNotLoaded)
+                    : keyFile;
+                authMethods.Add(new PrivateKeyAuthenticationMethod(ftpConfiguration.Username, key));
             }
 
             // Register keyboard-interactive when a password is configured, mirroring the
@@ -91,6 +119,63 @@ namespace UiPath.FTP
 
             return authMethods;
         }
+
+        private static PrivateKeyFile LoadPrivateKeyFile(FtpConfiguration ftpConfiguration, PrivateKeyFileOptions keyFileOptions, bool fipsMode)
+        {
+            if (!fipsMode)
+            {
+                return new PrivateKeyFile(ftpConfiguration.ClientCertificatePath, ftpConfiguration.ClientCertificatePassword, certificateFileName: null, options: keyFileOptions);
+            }
+
+            // In FIPS mode a key whose decryption is not FIPS approved (MD5 key derivation, PBES1 or PKCS#12 schemes) is
+            // refused before the key loader decrypts it. The file is read once: the loader gets the bytes that were checked.
+            byte[] keyBytes = File.ReadAllBytes(ftpConfiguration.ClientCertificatePath);
+            return LoadCheckedPrivateKey(keyBytes, ftpConfiguration.ClientCertificatePassword, keyFileOptions);
+        }
+
+        /// <summary>
+        /// FIPS mode: checks the key file bytes and loads those same bytes.
+        /// </summary>
+        internal static PrivateKeyFile LoadCheckedPrivateKey(byte[] keyBytes, string passphrase, PrivateKeyFileOptions keyFileOptions)
+        {
+            if (!SftpFipsKeyFile.IsAllowed(keyBytes))
+            {
+                throw new SshException(Resources.FipsPrivateKeyNotLoaded);
+            }
+
+            try
+            {
+                using var keyStream = new MemoryStream(keyBytes, writable: false);
+                return new PrivateKeyFile(keyStream, passphrase, certificate: null, options: keyFileOptions);
+            }
+            catch (Exception exception) when (exception is SshException || exception is NotSupportedException)
+            {
+                // Without extensions the key loader has no bcrypt KDF and no Ed25519 key type, so those keys fail here. The
+                // loader's own message is kept: for an allowed PKCS#8 key it is a wrong or missing passphrase, not the format.
+                throw new SshException($"{Resources.FipsPrivateKeyNotLoaded} {exception.Message}", exception);
+            }
+        }
+
+        /// <summary>
+        /// Connects, and in FIPS mode explains a failed algorithm negotiation.
+        /// </summary>
+        private void Connect()
+        {
+            try
+            {
+                _sftpClient.Connect();
+            }
+            catch (SshConnectionException exception) when (_fipsRemovedAlgorithms != null && IsNoMatchingAlgorithm(exception))
+            {
+                throw new SshConnectionException(
+                    string.Format(Resources.FipsNoAllowedSftpAlgorithm, string.Join(", ", _fipsRemovedAlgorithms)),
+                    exception.DisconnectReason,
+                    exception);
+            }
+        }
+
+        internal static bool IsNoMatchingAlgorithm(SshConnectionException exception) =>
+            exception.Message.StartsWith("No matching", StringComparison.Ordinal);
 
         private static KeyboardInteractiveAuthenticationMethod BuildKeyboardInteractiveAuthenticationMethod(string username, string password)
         {
@@ -531,14 +616,14 @@ namespace UiPath.FTP
         {
             Trace.TraceInformation("Attempting to open an SFTP connection.");
 
-            _sftpClient.Connect();
+            Connect();
         }
 
         Task IFtpSession.OpenAsync(CancellationToken cancellationToken)
         {
             Trace.TraceInformation("Attempting to asynchronously open an SFTP connection.");
 
-            return Task.Run(() => _sftpClient.Connect(), cancellationToken);
+            return Task.Run(Connect, cancellationToken);
         }
 
         void IFtpSession.Close()

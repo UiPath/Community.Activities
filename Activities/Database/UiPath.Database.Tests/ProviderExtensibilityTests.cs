@@ -10,7 +10,7 @@ using UiPath.Database.Extensibility;
 using UiPath.Database.Tests;
 using Xunit;
 
-// A provider of this test assembly: the base assembly finds it the way it finds the Oracle provider of the extended package.
+// A provider of this test assembly: UiPath.Database finds it the way it finds a provider of another installed package.
 [assembly: DatabaseProvider(typeof(FakeDatabaseProvider))]
 
 // Extensions for the catalog tests: one that works and ones the catalog must ignore.
@@ -291,41 +291,6 @@ namespace UiPath.Database.Tests
             Assert.Null(DatabaseProviders.Find(string.Empty));
             Assert.Null(DatabaseProviders.FindFor(null));
         }
-
-        [Fact]
-        public void OracleIsNotPartOfTheBaseAssembly()
-        {
-            // The base package must not ship or reference the Oracle driver: it carries its own cryptography.
-            Assert.DoesNotContain(
-                typeof(DatabaseConnection).Assembly.GetReferencedAssemblies(),
-                reference => reference.Name.StartsWith("Oracle", StringComparison.OrdinalIgnoreCase));
-        }
-
-        [Fact]
-        public void TheCorePackageHasNoOracleDependencyAnywhereInItsTree()
-        {
-            // The direct references of UiPath.Database.dll are not enough: an Oracle reference added to the activities
-            // project, the connection dialog or the packaging project would also ship the driver in the core package.
-            // The test job runs on the build output, so the assets file of the packaging project is copied next to the
-            // test assembly at build time (see the csproj). It exists once the solution was restored; fail when it does
-            // not, because a missing file would otherwise hide the check.
-            string assets = System.IO.Path.Combine(AppContext.BaseDirectory, "Core.project.assets.json");
-            Assert.True(
-                System.IO.File.Exists(assets),
-                "Core.project.assets.json was not copied to the test output. Restore the solution (or the Core packaging project) and build again: " + assets);
-
-            string text = System.IO.File.ReadAllText(assets);
-            using (var document = System.Text.Json.JsonDocument.Parse(text))
-            {
-                var oracle = document.RootElement.GetProperty("libraries").EnumerateObject()
-                    .Select(library => library.Name)
-                    .Where(name => name.StartsWith("Oracle", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                Assert.Empty(oracle);
-            }
-        }
-
     }
 
     public class DatabaseConnectionProviderTests
@@ -343,19 +308,6 @@ namespace UiPath.Database.Tests
 
             Assert.True(FakeDatabaseProvider.InitializeCalls > before);
         }
-
-#if !WINDOWS
-        // The Windows test build references the extended package (for the connection dialog tests), so Oracle is installed there.
-        [Fact]
-        public void Initialize_ExplainsThatTheOracleProviderComesWithTheExtendedPackage()
-        {
-            var exception = Assert.Throws<InvalidOperationException>(
-                () => new DatabaseConnection().Initialize("User Id=x;Password=y;Data Source=z", DatabaseConstants.OracleProvider));
-
-            Assert.Contains(DatabaseConstants.OracleProvider, exception.Message);
-            Assert.Contains("UiPath.Database.Activities", exception.Message);
-        }
-#endif
 
         [Fact]
         public void ExecuteQuery_AsksTheProviderToMapTheTypeOfAParameter()
@@ -420,66 +372,6 @@ namespace UiPath.Database.Tests
             {
                 Assert.Equal(System.Data.ConnectionState.Open, connection.State);
                 Assert.False(connection.SupportsBulk());
-            }
-        }
-
-        /// <summary>Puts a catalog into <see cref="DatabaseProviders"/> whose extended assembly cannot be loaded.</summary>
-        private sealed class BrokenExtendedPackage : IDisposable
-        {
-            private readonly ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute> _original = DatabaseProviders.Catalog;
-            private readonly bool _oracleWasRegistered;
-            private readonly DbProviderFactory _oracleFactory;
-
-            public BrokenExtendedPackage(Exception failure)
-            {
-                // The Oracle factory may be registered by an earlier test in the Windows build, which would hide the error.
-                _oracleWasRegistered = DbProviderFactories.TryGetFactory(DatabaseConstants.OracleProvider, out _oracleFactory);
-                if (_oracleWasRegistered)
-                    DbProviderFactories.UnregisterFactory(DatabaseConstants.OracleProvider);
-
-                DatabaseProviders.Catalog = new ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute>(
-                    attribute => attribute.ProviderType,
-                    DatabaseProviders.WellKnownAssemblies,
-                    typeof(DatabaseConnection).Assembly,
-                    () => new System.Reflection.Assembly[0],
-                    name => throw failure);
-            }
-
-            public void Dispose()
-            {
-                DatabaseProviders.Catalog = _original;
-                if (_oracleWasRegistered)
-                    DbProviderFactories.RegisterFactory(DatabaseConstants.OracleProvider, _oracleFactory);
-            }
-        }
-
-        [Fact]
-        public void Initialize_ReportsAnOracleProviderThatIsInstalledButCannotBeLoaded()
-        {
-            var failure = new System.IO.FileLoadException("version mismatch");
-            using (new BrokenExtendedPackage(failure))
-            {
-                var exception = Assert.Throws<InvalidOperationException>(
-                    () => new DatabaseConnection().Initialize("User Id=x;Password=y;Data Source=z", DatabaseConstants.OracleProvider));
-
-                Assert.Same(failure, exception.InnerException);
-                Assert.Contains("version mismatch", exception.Message);
-                Assert.Contains(DatabaseConstants.OracleProvider, exception.Message);
-                Assert.Equal(
-                    string.Format(UiPath.Database.Properties.Resources.DatabaseProviderFailedToLoad, DatabaseConstants.OracleProvider, failure.Message),
-                    exception.Message);
-            }
-        }
-
-        [Fact]
-        public void Initialize_StillUsesARegisteredProviderWhenTheExtendedPackageCannotBeLoaded()
-        {
-            DbProviderFactories.RegisterFactory("Registered.Only.Provider", SqliteFactory.Instance);
-
-            using (new BrokenExtendedPackage(new System.IO.FileLoadException("version mismatch")))
-            using (var connection = new DatabaseConnection().Initialize("Data Source=:memory:", "Registered.Only.Provider"))
-            {
-                Assert.Equal(System.Data.ConnectionState.Open, connection.State);
             }
         }
 

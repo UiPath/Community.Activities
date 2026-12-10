@@ -63,10 +63,10 @@ stages:
     parameters:
       dependsOn: [ Build ]
       toolsRevision: b35a788d4eecad8a0ef389233148e9728998e460
-      # Scan only the core package. UiPath.FTP.Activities adds SFTP algorithms from BouncyCastle,
-      # which does its own crypto instead of using the OS crypto module, so it can never pass the
-      # FIPS OS-crypto rules and is left out on purpose. Update this id if the core package is
-      # renamed: the scan fails the build when no package matches it.
-      only: 'UiPath.FTP.Core.Activities'
+      # UiPath.FTP.Activities ships SFTP algorithms implemented with BouncyCastle, which does its own
+      # crypto, so the scan reports it; failOnViolation stays off (the stage warns). When the operating
+      # system is in FIPS mode the package uses only FIPS approved OS algorithms and refuses the others
+      # at run time. The scan fails the build when no package matches this id.
+      only: 'UiPath.FTP.Activities'
 
 
