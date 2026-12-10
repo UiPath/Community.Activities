@@ -1276,11 +1276,11 @@ namespace UiPath.Cryptography.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to PGP is not available. The PGP activities need the UiPath.Cryptography.Activities package (the extended package)..
+        ///   Looks up a localized string similar to The operating system is in FIPS mode, and {0} is not a FIPS approved algorithm, so it is not used....
         /// </summary>
-        internal static string PgpProviderNotInstalled {
+        internal static string FipsAlgorithmNotAllowed {
             get {
-                return ResourceManager.GetString("PgpProviderNotInstalled", resourceCulture);
+                return ResourceManager.GetString("FipsAlgorithmNotAllowed", resourceCulture);
             }
         }
 

@@ -79,6 +79,24 @@ namespace UiPath.FTP.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The operating system is in FIPS mode, and the SFTP server offers no algorithm that is used in that mode....
+        /// </summary>
+        internal static string FipsNoAllowedSftpAlgorithm {
+            get {
+                return ResourceManager.GetString("FipsNoAllowedSftpAlgorithm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key file could not be loaded. The operating system is in FIPS mode....
+        /// </summary>
+        internal static string FipsPrivateKeyNotLoaded {
+            get {
+                return ResourceManager.GetString("FipsPrivateKeyNotLoaded", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No valid authentication method found: You need to supply either Private Key file (and optionally passphrase) or Password.
         /// </summary>
         internal static string NoValidAuthenticationMethod {

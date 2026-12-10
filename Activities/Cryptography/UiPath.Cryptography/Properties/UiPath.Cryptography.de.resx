@@ -634,6 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>Die Passphrase für den privaten PGP-Schlüssel ist falsch.</value>
   </data>
+  <data name="PgpProviderNotInstalled" xml:space="preserve">
+    <value>PGP ist nicht verfügbar. Die PGP-Aktivitäten und die PGP-Option der Verschlüsselungsaktivitäten benötigen das Paket UiPath.Cryptography.Activities (das erweiterte Paket), das die OpenPGP-Implementierung zu UiPath.Cryptography.Core.Activities hinzufügt. Installieren Sie es, oder verwenden Sie einen anderen Algorithmus.</value>
+  </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>Der angegebene private Schlüssel stimmt nicht mit den verschlüsselten Daten überein. Stellen Sie sicher, dass Sie den richtigen privaten Schlüssel verwenden.</value>
   </data>

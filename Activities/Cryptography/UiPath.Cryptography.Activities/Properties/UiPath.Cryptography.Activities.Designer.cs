@@ -3418,7 +3418,7 @@ namespace UiPath.Cryptography.Activities.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The selected algorithm does not have a FIPS compliant implementation. This might not work on some machines..
+        ///   Looks up a localized string similar to The selected algorithm is not FIPS approved. It fails on machines where the operating system is in FIPS mode..
         /// </summary>
         public static string FipsComplianceWarning {
             get {

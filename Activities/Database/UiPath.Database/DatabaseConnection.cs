@@ -90,24 +90,37 @@ namespace UiPath.Database
             DataTable resultTable;
             using (var reader = _command.ExecuteReader())
             {
-                // First result set: DataTable.Load preserves exact backward-compatible behaviour
-                // (schema inference, PrimaryKey, constraints, LoadOption merging).
-                // Load internally calls reader.NextResult() after consuming the rows, and calls
-                // reader.Close() when NextResult() returns false, so IsClosed is reliable here.
-                var firstTable = new DataTable();
-                firstTable.Load(reader);
-                resultDataSet.Tables.Add(firstTable);
+                bool hasMoreResults;
+                if (reader is SqliteDataReader sqliteReader)
+                {
+                    // SQLite (STUD-82629): DataTable.Load calls GetSchemaTable, and Microsoft.Data.Sqlite answers it by
+                    // running "SELECT typeof(col) FROM table ... GROUP BY typeof(col)" for every selected table column,
+                    // which reads the WHOLE source table once per column, whatever the WHERE clause or indexes.
+                    // ReadSqliteResultSet builds the DataTable without GetSchemaTable. SQLite advances to the next
+                    // result set here, because only DataTable.Load does that (and closes the reader) by itself.
+                    resultDataSet.Tables.Add(ReadSqliteResultSet(sqliteReader));
+                    hasMoreResults = reader.NextResult();
+                }
+                else
+                {
+                    // Other providers: DataTable.Load preserves exact backward-compatible behaviour
+                    // (schema inference, PrimaryKey, constraints, LoadOption merging).
+                    // Load internally calls reader.NextResult() after consuming the rows, and calls
+                    // reader.Close() when NextResult() returns false, so IsClosed is reliable here.
+                    var firstTable = new DataTable();
+                    firstTable.Load(reader);
+                    resultDataSet.Tables.Add(firstTable);
+                    hasMoreResults = !reader.IsClosed;
+                }
 
-                // Subsequent result sets: manual loop because Load already advanced the reader.
+                // Subsequent result sets: manual loop because the first result set already advanced the reader.
                 // reader.NextResult() is the authoritative termination signal.
                 int resultSetCount = 1;
-                while (!reader.IsClosed && resultSetCount < MaxResultSets)
+                while (hasMoreResults && resultSetCount < MaxResultSets)
                 {
                     resultDataSet.Tables.Add(ReadResultSet(reader));
                     resultSetCount++;
-
-                    if (!reader.NextResult())
-                        break;
+                    hasMoreResults = reader.NextResult();
                 }
 
                 resultTable = resultDataSet.Tables[0];
@@ -280,37 +293,27 @@ namespace UiPath.Database
         }
 
         /// <summary>
-        /// Creates a connection for a provider that is not built in: first an installed extra provider (for example the
-        /// Oracle provider of the extended package), then the providers registered on the machine.
+        /// Creates a connection for a provider that is not built into ADO.NET registration: first a provider of
+        /// <see cref="DatabaseProviders"/> (Oracle, or one of another installed package), then the providers registered on
+        /// the machine.
         /// </summary>
         private DbConnection CreateConnectionOfOtherProvider(string providerName)
         {
-            _provider = DatabaseProviders.Find(providerName, out Exception loadError);
+            // In FIPS mode the providers of DatabaseProviders are not used, and not even looked up (the lookup returns
+            // nothing): Oracle and the factories registered from such a provider are refused here, before anything is
+            // created; factories registered on the machine by other means are used as before.
+            DatabaseProviders.EnsureAllowedInFipsMode(providerName);
+
+            _provider = DatabaseProviders.Find(providerName);
             _providerResolved = true;
             if (_provider != null)
             {
-                _provider.Initialize();
-                DbProviderFactories.RegisterFactory(_provider.ProviderName, _provider.Factory);
+                DatabaseProviders.Register(_provider);
                 return _provider.Factory.CreateConnection();
             }
 
-            DbProviderFactory factory;
-            try
-            {
-                factory = DbProviderFactories.GetFactory(providerName);
-            }
-            catch (ArgumentException) when (providerName.Equals(DatabaseConstants.OracleProvider, StringComparison.OrdinalIgnoreCase))
-            {
-                // The Oracle provider moved to the extended package. If the package is installed but could not be loaded,
-                // say so instead of claiming it is not installed.
-                if (loadError != null)
-                    throw new InvalidOperationException(string.Format(Resources.DatabaseProviderFailedToLoad, providerName, loadError.Message), loadError);
-
-                throw new InvalidOperationException(string.Format(Resources.DatabaseProviderNotInstalled, providerName));
-            }
-
             // Other registered providers are used as before; their own failures propagate unchanged.
-            return factory.CreateConnection();
+            return DbProviderFactories.GetFactory(providerName).CreateConnection();
         }
 
         /// <summary>The extra provider of the current connection, or null for the built-in providers.</summary>
@@ -433,6 +436,199 @@ namespace UiPath.Database
             }
 
             return table;
+        }
+
+        // Reads the current SQLite result set into a new DataTable without calling GetSchemaTable (STUD-82629).
+        // Does NOT call NextResult — the caller owns result-set advancement.
+        //
+        // Why not DataTable.Load: Load calls reader.GetSchemaTable(), and Microsoft.Data.Sqlite (8.0 to 10.0) picks
+        // each table column's type there with "SELECT typeof(col) FROM table WHERE typeof(col) != 'null'
+        // GROUP BY typeof(col) ORDER BY count() DESC LIMIT 1", one full pass over the source table per column.
+        // On a 2.5 GB file that is ~18 s per column even when the query returns a single row by index.
+        //
+        // Why not ReadResultSet: it types each column from the first row only. SQLite stores a type per value, so a
+        // column can hold mixed types (e.g. a DATE column with 20260101 and '2026-01-02'). Typing it Int64 from the
+        // first row makes Rows.Add throw "Couldn't store <2026-01-02> in D Column" on data DataTable.Load accepted.
+        //
+        // What this does instead, keeping the rule the driver uses but scoped to the rows actually returned:
+        //  - buffers the rows, then gives each column the most common .NET type among its non-null values
+        //    (ties go to the type seen first);
+        //  - a column with no non-null value keeps the type the driver reports before the first row is read
+        //    (GetFieldType: the first row's stored type, else the affinity of the declared column type);
+        //  - values of a less common type are converted by the DataColumn, as DataTable.Load did;
+        //  - if that type cannot hold one of those values (e.g. 'a' in a column that is mostly integers, which a mixed
+        //    expression such as CASE ... THEN 'a' ELSE Id END returns), the column becomes String instead of throwing
+        //    "Couldn't store <a> in V Column";
+        //  - a column that mixes BLOB values with values of another type becomes Object, so the bytes are kept
+        //    (a String column would store them as the text "System.Byte[]");
+        //  - rows end Unchanged and duplicate names get the same "Name1", "Name2" suffixes, as with DataTable.Load.
+        // Known difference from DataTable.Load (2.1.0/2.1.1): no constraints are copied from the table, so there is
+        // no PrimaryKey (Load set one only for WITHOUT ROWID tables), AllowDBNull is always true, and Unique and
+        // AutoIncrement are false. These come from GetSchemaTable, and reading them cheaply needs driver internals.
+        // The rows are held twice while the table is built (buffer plus DataTable), so peak memory is a bit higher.
+        private static DataTable ReadSqliteResultSet(SqliteDataReader reader)
+        {
+            int fieldCount = reader.FieldCount;
+            var table = new DataTable();
+            if (fieldCount == 0)
+                return table;
+
+            // Before Read(), Microsoft.Data.Sqlite already holds the first row, so this is the first row's type
+            // or, for NULL or no rows, the declared type's affinity. Used only for columns with no non-null value.
+            var fallbackTypes = new Type[fieldCount];
+            for (int i = 0; i < fieldCount; i++)
+            {
+                try { fallbackTypes[i] = reader.GetFieldType(i); } catch { fallbackTypes[i] = null; }
+            }
+
+            var rows = new List<object[]>();
+            var typeCounts = new Dictionary<Type, int>[fieldCount];
+            var firstSeen = new List<Type>[fieldCount];
+            for (int i = 0; i < fieldCount; i++)
+            {
+                typeCounts[i] = new Dictionary<Type, int>();
+                firstSeen[i] = new List<Type>();
+            }
+
+            while (reader.Read())
+            {
+                var values = new object[fieldCount];
+                reader.GetValues(values);
+                rows.Add(values);
+                for (int i = 0; i < fieldCount; i++)
+                {
+                    if (values[i] == null || values[i] is DBNull)
+                        continue;
+                    var type = values[i].GetType();
+                    if (typeCounts[i].TryGetValue(type, out int count))
+                        typeCounts[i][type] = count + 1;
+                    else
+                    {
+                        typeCounts[i][type] = 1;
+                        firstSeen[i].Add(type);
+                    }
+                }
+            }
+
+            var names = new string[fieldCount];
+            for (int i = 0; i < fieldCount; i++)
+            {
+                try { names[i] = reader.GetName(i); } catch { names[i] = null; }
+            }
+            BuildUniqueColumnNames(names);
+
+            for (int i = 0; i < fieldCount; i++)
+            {
+                Type columnType = null;
+                int best = 0;
+                foreach (var type in firstSeen[i]) // in first-seen order, so ties go to the type seen first
+                {
+                    int count = typeCounts[i][type];
+                    if (count > best)
+                    {
+                        best = count;
+                        columnType = type;
+                    }
+                }
+
+                if (columnType != null && firstSeen[i].Count > 1)
+                    columnType = TypeForMixedColumn(columnType, firstSeen[i], rows, i, table.Locale);
+
+                table.Columns.Add(names[i], columnType ?? fallbackTypes[i] ?? typeof(object));
+            }
+
+            table.BeginLoadData();
+            try
+            {
+                foreach (var values in rows)
+                    table.LoadDataRow(values, true); // true = AcceptChanges, rows end Unchanged like DataTable.Load
+            }
+            finally
+            {
+                table.EndLoadData();
+            }
+
+            return table;
+        }
+
+        // The type of column i, whose non-null values have more than one .NET type (seenTypes); preferred is the most
+        // common of them.
+        //  - Object when any value is a BLOB (byte[]): only Object keeps the bytes. A String column would store them
+        //    as the text "System.Byte[]" (StringStorage converts with ToString()), and other types cannot store them.
+        //  - preferred when a DataColumn of that type stores every value, else String, which stores any value.
+        // "Stores" means the DataColumn conversion does not throw, so a value can still change: a REAL in an Int64
+        // column is converted with IConvertible.ToInt64 and rounded (1.5 loads as 2), as DataTable.Load did in 2.1.1.
+        private static Type TypeForMixedColumn(Type preferred, List<Type> seenTypes, List<object[]> rows, int i, System.Globalization.CultureInfo locale)
+        {
+            if (seenTypes.Contains(typeof(byte[])))
+                return typeof(object);
+            return CanStoreEveryValue(preferred, rows, i, locale) ? preferred : typeof(string);
+        }
+
+        // Whether a DataColumn of the given type can store every value of column i. Only values of another type are
+        // tried, through a scratch DataColumn, so the check uses exactly the conversion LoadDataRow will use. It stops
+        // at the first failure, so at most one conversion exception is thrown per column.
+        private static bool CanStoreEveryValue(Type type, List<object[]> rows, int i, System.Globalization.CultureInfo locale)
+        {
+            var probe = new DataTable { Locale = locale };
+            var column = probe.Columns.Add("v", type);
+            var row = probe.NewRow();
+            foreach (var values in rows)
+            {
+                var value = values[i];
+                if (value == null || value is DBNull || value.GetType() == type)
+                    continue;
+                try { row[column] = value; }
+                catch (ArgumentException) { return false; }
+            }
+            return true;
+        }
+
+        // Makes result column names unique in place, with the same rule DataTable.Load uses
+        // (System.Data.Common.ADP.BuildSchemaTableInfoTableNames, internal to .NET), so SQLite results keep
+        // the column names they had in 2.1.1. Names compare case-insensitively. The first column with a name keeps it;
+        // a later duplicate keeps its own spelling plus the lowest number (from 1) that no other column, original
+        // or renamed, already uses ("a, a, a1" gives "a, a2, a1"). Empty names become "Column1", "Column2", ...
+        private static void BuildUniqueColumnNames(string[] names)
+        {
+            var firstIndex = new Dictionary<string, int>(names.Length, StringComparer.OrdinalIgnoreCase);
+            int start = names.Length; // lowest index that may need a new name
+            for (int i = names.Length - 1; i >= 0; i--) // backwards, so each name ends up mapped to its first column
+            {
+                if (!string.IsNullOrEmpty(names[i]))
+                {
+                    if (firstIndex.TryGetValue(names[i], out int later))
+                        start = Math.Min(start, later);
+                    firstIndex[names[i]] = i;
+                }
+                else
+                {
+                    names[i] = string.Empty;
+                    start = i;
+                }
+            }
+
+            int emptySuffix = 1; // shared by all unnamed columns, as in DataTable.Load
+            for (int i = start; i < names.Length; i++)
+            {
+                if (names[i].Length == 0)
+                    emptySuffix = AddUniqueName(firstIndex, ref names[i], "Column", i, emptySuffix);
+                else if (firstIndex[names[i]] != i)
+                    AddUniqueName(firstIndex, ref names[i], names[i], i, 1);
+            }
+        }
+
+        private static int AddUniqueName(Dictionary<string, int> usedNames, ref string name, string baseName, int index, int suffix)
+        {
+            for (; ; suffix++)
+            {
+                string candidate = baseName + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (usedNames.TryAdd(candidate, index))
+                {
+                    name = candidate;
+                    return suffix;
+                }
+            }
         }
 
         private DbProviderFactory GetCurrentFactory()

@@ -10,4 +10,5 @@ using System.Windows;
                                               // app, or any theme specific resource dictionaries)
 )]
 
-[assembly: InternalsVisibleTo("UiPath.Database.Activities.Extended.Design")]
+[assembly: InternalsVisibleTo("UiPath.Database.Tests")]
+

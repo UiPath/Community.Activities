@@ -129,6 +129,12 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>입력된 DataTable의 열 수는 DB 테이블의 열 수와 일치해야 합니다.</value>
   </data>
+  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
+    <value>데이터베이스 공급자 &quot;{0}&quot;을(를) 사용할 수 없습니다. 해당 공급자가 포함된 UiPath.Database.Activities 패키지를 설치하십시오.</value>
+  </data>
+  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
+    <value>데이터베이스 공급자 &quot;{0}&quot;이(가) 설치되었지만 로드할 수 없습니다: {1} UiPath.Database.Activities 및 UiPath.Database.Core.Activities 패키지의 버전이 동일한지 확인하십시오.</value>
+  </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>연결이 초기화되지 않음</value>
   </data>

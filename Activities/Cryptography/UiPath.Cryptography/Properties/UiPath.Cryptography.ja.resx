@@ -634,6 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>PGP 秘密キーのパスフレーズが正しくありません。</value>
   </data>
+  <data name="PgpProviderNotInstalled" xml:space="preserve">
+    <value>PGP は利用できません。PGP アクティビティと暗号化アクティビティの PGP オプションには、UiPath.Cryptography.Core.Activities に OpenPGP 実装を追加する UiPath.Cryptography.Activities パッケージ (拡張パッケージ) が必要です。インストールするか、別のアルゴリズムを使用してください。</value>
+  </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>指定した秘密キーが暗号化されたデータと一致しません。正しい秘密キーを使用していることを確認してください。</value>
   </data>

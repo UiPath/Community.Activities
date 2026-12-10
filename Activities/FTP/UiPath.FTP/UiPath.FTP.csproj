@@ -3,18 +3,22 @@
     <TargetFrameworks>$(PortableFramework);$(WindowsFramework)</TargetFrameworks>
     <OutputPath>..\..\Output\Activities\FTP\</OutputPath>
   </PropertyGroup>
+
+  <Import Project="..\..\Shared\UiPath.Shared.Fips\UiPath.Shared.Fips.projitems" Label="Shared" />
   <ItemGroup Condition=" '$(TargetFramework)' == '$(WindowsFramework)' ">
     <PackageReference Include="System.Activities.Core.Presentation" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentFTP" />
     <PackageReference Include="UiPath.SSH.NET" />
+    <!-- The additional SFTP algorithms (Extended folder only); never loaded when the operating system is in FIPS mode. -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
     <PackageReference Include="UiPath.Workflow" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="UiPath.FTP.Tests" />
-    <InternalsVisibleTo Include="UiPath.FTP.Extended.Tests" />
+    <InternalsVisibleTo Include="UiPath.FTP.Activities.API.Tests" />
     <EmbeddedResource Update="Properties\UiPath.FTP.*.resx">
       <DependentUpon>UiPath.FTP.resx</DependentUpon>
     </EmbeddedResource>

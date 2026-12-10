@@ -42,7 +42,7 @@ namespace UiPath.Database.Tests
             var data = ((DataSource<string>)vm.ProviderName.DataSource).Data.Select(item => item.ToString()).ToArray();
 
             Assert.Equal(
-                new[] { DatabaseConstants.SqlServerProvider, DatabaseConstants.OleDbProvider, DatabaseConstants.OdbcProvider, "Fake.Provider" },
+                new[] { DatabaseConstants.SqlServerProvider, DatabaseConstants.OleDbProvider, DatabaseConstants.OdbcProvider, DatabaseConstants.OracleProvider, "Fake.Provider" },
                 data);
         }
     }

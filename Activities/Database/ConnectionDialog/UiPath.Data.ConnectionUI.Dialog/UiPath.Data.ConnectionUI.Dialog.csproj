@@ -13,6 +13,8 @@
         <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
         <PackageReference Include="System.Data.Odbc" />
         <PackageReference Include="System.Data.OleDb" />
+        <!-- The Oracle page of the dialog (OracleConnectionDialogProvider and its control); never loaded in FIPS mode. -->
+        <PackageReference Include="Oracle.ManagedDataAccess.Core" />
 
         <!--Dependencies override to solve FOSSA issues-->
         <PackageReference Include="Azure.Identity" />
