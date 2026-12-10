@@ -27,7 +27,10 @@ namespace UiPath.Database.Extensibility
 
         // The provider names whose factory this assembly registered from a provider of this class, so that FIPS mode can
         // refuse them even when such a factory is still registered in DbProviderFactories.
-        private static readonly ConcurrentDictionary<string, DbProviderFactory> RegisteredFactories = new ConcurrentDictionary<string, DbProviderFactory>(StringComparer.OrdinalIgnoreCase);
+        // Guarded by RegistrationLock together with the DbProviderFactories registration it describes, so that a check never
+        // sees one without the other, and overlapping registrations of a name cannot leave them pointing at different factories.
+        private static readonly Dictionary<string, DbProviderFactory> RegisteredFactories = new Dictionary<string, DbProviderFactory>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object RegistrationLock = new object();
 
         // Not readonly so that tests can put in a catalog of their own.
         internal static ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute> Catalog =
@@ -101,15 +104,23 @@ namespace UiPath.Database.Extensibility
             // even when the provider's getters return a new object on each call.
             string providerName = provider.ProviderName;
             DbProviderFactory factory = provider.Factory;
-            RegisteredFactories[providerName] = factory;
-            DbProviderFactories.RegisterFactory(providerName, factory);
+            lock (RegistrationLock)
+            {
+                RegisteredFactories[providerName] = factory;
+                DbProviderFactories.RegisterFactory(providerName, factory);
+            }
         }
 
         // Whether the factory registered under the name now is the one a package provider registered (not one that replaced it).
-        private static bool IsPackageFactoryRegistered(string providerName) =>
-            RegisteredFactories.TryGetValue(providerName, out DbProviderFactory packageFactory)
-            && DbProviderFactories.TryGetFactory(providerName, out DbProviderFactory current)
-            && ReferenceEquals(current, packageFactory);
+        internal static bool IsPackageFactoryRegistered(string providerName)
+        {
+            lock (RegistrationLock)
+            {
+                return RegisteredFactories.TryGetValue(providerName, out DbProviderFactory packageFactory)
+                    && DbProviderFactories.TryGetFactory(providerName, out DbProviderFactory current)
+                    && ReferenceEquals(current, packageFactory);
+            }
+        }
 
         // Separate and not inlined: compiling a caller must not load the Oracle provider type.
         [MethodImpl(MethodImplOptions.NoInlining)]

@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.Data.Common;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using UiPath.Database.Extensibility;
 using UiPath.Database.Properties;
@@ -124,6 +126,48 @@ namespace UiPath.Database.Tests
 
                 Assert.Equal(FipsMessage(NewFactoryEachTimeProvider.Name), exception.Message);
             }
+        }
+
+        [Fact]
+        public void OverlappingRegistrationsOfANameKeepTheRecordAndTheRegistrationTogether()
+        {
+            // Writers register distinct factories under one name while a reader checks it: with the record and the
+            // registration updated and read together, the reader never sees them disagree, and neither does a check after.
+            const string name = NewFactoryEachTimeProvider.Name;
+            DatabaseProviders.Register(new NewFactoryEachTimeProvider());
+            int mismatches = 0;
+            using (var stop = new CancellationTokenSource())
+            {
+                var reader = Task.Run(() =>
+                {
+                    while (!stop.IsCancellationRequested)
+                    {
+                        if (!DatabaseProviders.IsPackageFactoryRegistered(name))
+                        {
+                            Interlocked.Increment(ref mismatches);
+                        }
+                    }
+                });
+
+                Parallel.For(0, 8, _ =>
+                {
+                    var provider = new NewFactoryEachTimeProvider();
+                    for (int i = 0; i < 2000; i++)
+                    {
+                        DatabaseProviders.Register(provider);
+                    }
+                });
+
+                stop.Cancel();
+                reader.Wait();
+            }
+
+            Assert.Equal(0, mismatches);
+            Assert.True(DatabaseProviders.IsPackageFactoryRegistered(name));
+
+            // The host replacing the registration is still told apart.
+            DbProviderFactories.RegisterFactory(name, new HostSqliteFactory());
+            Assert.False(DatabaseProviders.IsPackageFactoryRegistered(name));
         }
 
         /// <summary>A package provider whose <see cref="IDatabaseProvider.Factory"/> returns a new object on each read.</summary>
