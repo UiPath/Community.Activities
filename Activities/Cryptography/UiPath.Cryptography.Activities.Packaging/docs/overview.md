@@ -31,7 +31,7 @@ When the operating system is in FIPS mode (Windows: the policy "System cryptogra
 | Hash Text and File | `HMACMD5` | `HMACSHA256`, `HMACSHA384`, `HMACSHA512` |
 | PGP Generate Keys, PGP Sign File, PGP ClearSign File, PGP Verify, PGP methods of the coded API | all (OpenPGP is implemented with PgpCore and BouncyCastle) | none |
 
-Studio shows a warning on an activity whose algorithm is not FIPS approved. Nothing changes when FIPS mode is off.
+Studio shows a warning on Encrypt / Decrypt Text and File when the selected algorithm is not FIPS approved; the other activities in the table fail only at run time, with the error above. Nothing changes when FIPS mode is off.
 
 ## Upgrading from 3.0
 

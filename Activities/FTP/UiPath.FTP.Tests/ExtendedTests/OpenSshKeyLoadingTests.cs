@@ -132,8 +132,8 @@ qgRK9LKg==
                 {
                     var exception = Assert.Throws<Renci.SshNet.Common.SshException>(() => new SftpSession(KeyConfiguration(path)));
 
-                    Assert.Equal(UiPath.FTP.Properties.Resources.FipsPrivateKeyNotLoaded, exception.Message);
                     Assert.NotNull(exception.InnerException);
+                    Assert.Equal($"{UiPath.FTP.Properties.Resources.FipsPrivateKeyNotLoaded} {exception.InnerException.Message}", exception.Message);
                 });
             }
         }

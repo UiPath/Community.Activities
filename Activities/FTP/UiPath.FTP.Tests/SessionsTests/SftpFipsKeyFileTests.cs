@@ -98,6 +98,19 @@ namespace UiPath.FTP.Tests.SessionsTests
         }
 
         [Fact]
+        public void FipsMode_AnAllowedEncryptedKeyWithAWrongPassphraseSaysSo()
+        {
+            byte[] key = Encoding.ASCII.GetBytes(EncryptedPkcs8(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256));
+            foreach (string passphrase in new[] { null, "not-the-passphrase" })
+            {
+                var exception = Assert.Throws<SshException>(() => SftpSession.LoadCheckedPrivateKey(key, passphrase, new PrivateKeyFileOptions()));
+                Assert.StartsWith(Properties.Resources.FipsPrivateKeyNotLoaded, exception.Message);
+                Assert.Contains(exception.InnerException.Message, exception.Message);
+                Assert.Contains("passphrase", exception.Message.Substring(Properties.Resources.FipsPrivateKeyNotLoaded.Length));
+            }
+        }
+
+        [Fact]
         public void IsAllowed_DecodesBytesAsTheKeyLoaderDoes()
         {
             byte[] withBom = Encoding.UTF8.GetPreamble().Concat(Encoding.ASCII.GetBytes(LegacyEncryptedPem(Rsa()))).ToArray();

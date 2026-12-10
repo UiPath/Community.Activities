@@ -149,8 +149,9 @@ namespace UiPath.FTP
             }
             catch (Exception exception) when (exception is SshException || exception is NotSupportedException)
             {
-                // Without extensions the key loader has no bcrypt KDF and no Ed25519 key type, so those keys fail here.
-                throw new SshException(Resources.FipsPrivateKeyNotLoaded, exception);
+                // Without extensions the key loader has no bcrypt KDF and no Ed25519 key type, so those keys fail here. The
+                // loader's own message is kept: for an allowed PKCS#8 key it is a wrong or missing passphrase, not the format.
+                throw new SshException($"{Resources.FipsPrivateKeyNotLoaded} {exception.Message}", exception);
             }
         }
 
