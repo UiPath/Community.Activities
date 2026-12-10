@@ -1,3 +1,17 @@
+resources:
+  repositories:
+    - repository: packageCompliance
+      type: github
+      name: UiPath/AzurePipelinesTemplates
+      ref: refs/tags/uipath.activities.package-compliance.1.0.0
+      endpoint: UiPath
+    - repository: studioWebTools
+      type: github
+      name: UiPath/StudioWeb-Tools
+      # Bootstrap ref only: the stage checks out toolsRevision below and runs the scanner from that commit.
+      ref: refs/heads/main
+      endpoint: UiPath
+
 trigger:
   batch: true
   branches:
@@ -44,6 +58,11 @@ stages:
         inputs:
           packageType: 'sdk'
           version: '8.0.x'
+
+  - template: Activities/package-compliance.stage.yml@packageCompliance
+    parameters:
+      dependsOn: [ Build ]
+      toolsRevision: b35a788d4eecad8a0ef389233148e9728998e460
 
   - stage: BuildPythonRuntimeTests
     displayName: 'Build Python Runtime Tests'

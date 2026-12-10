@@ -7,6 +7,8 @@
         <Platforms>AnyCPU;x86;x64</Platforms>
     </PropertyGroup>
 
+    <Import Project="..\..\Shared\UiPath.Shared.Fips\UiPath.Shared.Fips.projitems" Label="Shared" />
+
     <ItemGroup>
         <PackageReference Include="System.Data.Odbc" />
         <PackageReference Include="System.Data.OleDb" />
@@ -15,6 +17,8 @@
         <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
         <PackageReference Include="UiPath.Workflow" />
         <PackageReference Include="Microsoft.Data.SqlClient" />
+        <!-- Oracle provider (Extensibility/OracleDatabaseProvider.cs, BulkOps/OracleBulkOperations.cs only); never loaded in FIPS mode. -->
+        <PackageReference Include="Oracle.ManagedDataAccess.Core" />
     </ItemGroup>
 
     <ItemGroup>

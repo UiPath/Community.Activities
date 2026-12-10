@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Linq;
 using UiPath.Data.ConnectionUI.Dialog.Properties;
 using UiPath.Database;
+using UiPath.Database.Extensibility;
 
 namespace UiPath.Data.ConnectionUI.Dialog
 {
@@ -78,6 +79,9 @@ namespace UiPath.Data.ConnectionUI.Dialog
             Debug.Assert(providerName != null);
             _providerName = providerName;
 
+            // The same FIPS mode rule as Database Connect: Oracle and package providers are refused (and in FIPS mode
+            // RegisterExtraFactories registers none of them).
+            DatabaseProviders.EnsureAllowedInFipsMode(providerName);
             DatabaseHelper.RegisterFactories(true);
             DatabaseHelper.RegisterExtraFactories();
 
@@ -162,6 +166,7 @@ namespace UiPath.Data.ConnectionUI.Dialog
                     connection = new SqlConnection(testString);
                     break;
                 default:
+                    DatabaseProviders.EnsureAllowedInFipsMode(_providerName);
                     DbProviderFactory factory = DbProviderFactories.GetFactory(_providerName);
                     Debug.Assert(factory != null);
                     connection = factory.CreateConnection();
