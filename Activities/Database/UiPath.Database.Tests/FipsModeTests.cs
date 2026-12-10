@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Data.Common;
 using Microsoft.Data.Sqlite;
+using UiPath.Database.Extensibility;
 using UiPath.Database.Properties;
 using UiPath.Shared.Fips;
 using Xunit;
@@ -21,6 +22,18 @@ namespace UiPath.Database.Tests
     public class FipsModeTests
     {
         private static string FipsMessage(string provider) => string.Format(Resources.DatabaseProviderNotAllowedInFipsMode, provider);
+
+        /// <summary>
+        /// Uses the provider of the test package once with FIPS mode off, as a robot would have before the machine was
+        /// switched to FIPS mode: its factory is then registered in DbProviderFactories.
+        /// </summary>
+        internal static void UseTheFakeProviderOutsideFipsMode()
+        {
+            using (OperatingSystemFipsMode.OverrideForTests(false))
+            using (new DatabaseConnection().Initialize("Data Source=:memory:", "Fake.Provider"))
+            {
+            }
+        }
 
         [Fact]
         public void FipsMode_RefusesOracle()
@@ -51,6 +64,8 @@ namespace UiPath.Database.Tests
         [Fact]
         public void FipsMode_RefusesAnExtraProviderOfAnInstalledPackage()
         {
+            // Even though its factory is still registered from the earlier use.
+            UseTheFakeProviderOutsideFipsMode();
             int before = FakeDatabaseProvider.InitializeCalls;
 
             using (OperatingSystemFipsMode.OverrideForTests(true))
@@ -62,6 +77,41 @@ namespace UiPath.Database.Tests
             }
 
             Assert.Equal(before, FakeDatabaseProvider.InitializeCalls);
+        }
+
+        [Fact]
+        public void FipsMode_DoesNotLookAtInstalledPackages()
+        {
+            int lookups = 0;
+            var original = DatabaseProviders.Catalog;
+            DatabaseProviders.Catalog = new ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute>(
+                attribute => attribute.ProviderType,
+                Array.Empty<string>(),
+                typeof(DatabaseConnection).Assembly,
+                () => { lookups++; return new[] { typeof(FipsModeTests).Assembly }; },
+                name => throw new InvalidOperationException(name));
+            int initializeCalls = FakeDatabaseProvider.InitializeCalls;
+            try
+            {
+                using (OperatingSystemFipsMode.OverrideForTests(true))
+                {
+                    Assert.Empty(DatabaseProviders.GetAll());
+                    Assert.Null(DatabaseProviders.Find("Fake.Provider"));
+                    Assert.Null(DatabaseProviders.Find(DatabaseConstants.OracleProvider));
+                    Assert.Null(DatabaseProviders.FindFor(new SqliteConnection()));
+                    DatabaseHelper.RegisterExtraFactories();
+
+                    // A name no factory was ever registered for is simply unknown, as for any other missing provider.
+                    Assert.Throws<ArgumentException>(() => new DatabaseConnection().Initialize("Data Source=:memory:", "Never.Registered.Provider"));
+                }
+
+                Assert.Equal(0, lookups);
+                Assert.Equal(initializeCalls, FakeDatabaseProvider.InitializeCalls);
+            }
+            finally
+            {
+                DatabaseProviders.Catalog = original;
+            }
         }
 
         [Fact]

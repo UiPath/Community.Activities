@@ -38,6 +38,8 @@ namespace UiPath.Database.Tests
         [InlineData("Fake.Provider", "Data Source=:memory:")]
         public void FipsMode_ConnectWithAProviderThatIsNotAllowed_Fails(string provider, string connectionString)
         {
+            FipsModeTests.UseTheFakeProviderOutsideFipsMode();
+
             using (OperatingSystemFipsMode.OverrideForTests(true))
             {
                 var exception = Assert.ThrowsAny<Exception>(() => WorkflowInvoker.Invoke(Connect(provider, connectionString), TimeSpan.FromSeconds(30)));

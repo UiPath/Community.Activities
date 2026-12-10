@@ -19,6 +19,7 @@ namespace UiPath.Shared.Fips
     {
         private const string LinuxFipsFlagPath = "/proc/sys/crypto/fips_enabled";
         private const string LinuxFipsFlagEnabled = "1";
+        private const string LinuxFipsFlagDisabled = "0";
         private const int StatusSuccess = 0;
 
         private static readonly object OverrideLock = new object();
@@ -83,18 +84,30 @@ namespace UiPath.Shared.Fips
         }
 
         /// <summary>
-        /// Reads the Linux FIPS flag file. Only a missing file means off; any other failure to read it is thrown.
+        /// Reads the Linux FIPS flag file. <c>1</c> means on and <c>0</c> off; only a missing file also means off. Any other
+        /// content, and any other failure to read the file, is thrown, so that <see cref="IsEnabled()"/> counts it as on.
         /// </summary>
         internal static bool ReadLinuxSwitch(string flagPath)
         {
+            string value;
             try
             {
-                return File.ReadAllText(flagPath).Trim() == LinuxFipsFlagEnabled;
+                value = File.ReadAllText(flagPath).Trim();
             }
             catch (Exception exception) when (exception is FileNotFoundException || exception is DirectoryNotFoundException)
             {
                 // The file is absent on kernels built without FIPS support.
                 return false;
+            }
+
+            switch (value)
+            {
+                case LinuxFipsFlagEnabled:
+                    return true;
+                case LinuxFipsFlagDisabled:
+                    return false;
+                default:
+                    throw new InvalidDataException($"{flagPath} contains \"{value}\", which is neither 0 nor 1.");
             }
         }
 

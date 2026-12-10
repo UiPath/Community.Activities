@@ -23,7 +23,7 @@ Encrypts, decrypts and hashes text and files, and signs, verifies and encrypts w
 
 ## FIPS mode
 
-When the operating system is in FIPS mode (Windows: the policy "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"; Linux: `/proc/sys/crypto/fips_enabled` is `1`), the algorithms that are not FIPS approved fail at run time with an error that says the operating system is in FIPS mode, instead of running:
+When the operating system is in FIPS mode (Windows: the policy "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"; Linux: `/proc/sys/crypto/fips_enabled` is `1`; a value that is neither `0` nor `1` also counts as FIPS mode), the algorithms that are not FIPS approved fail at run time with an error that says the operating system is in FIPS mode, instead of running:
 
 | Activities and coded API | Not available in FIPS mode | Use instead |
 |--------------------------|----------------------------|-------------|
@@ -32,6 +32,13 @@ When the operating system is in FIPS mode (Windows: the policy "System cryptogra
 | PGP Generate Keys, PGP Sign File, PGP ClearSign File, PGP Verify, PGP methods of the coded API | all (OpenPGP is implemented with PgpCore and BouncyCastle) | none |
 
 Studio shows a warning on an activity whose algorithm is not FIPS approved. Nothing changes when FIPS mode is off.
+
+## Upgrading from 3.0
+
+Version 3.0 split the pack into `UiPath.Cryptography.Core.Activities` and `UiPath.Cryptography.Activities`. From 3.1 there is one package again, `UiPath.Cryptography.Activities`, with OpenPGP built in:
+
+- A project that references `UiPath.Cryptography.Activities` upgrades without changes. Remove `UiPath.Cryptography.Core.Activities` if the project references it directly: both packages contain the same activities.
+- OpenPGP always runs the built-in implementation. In 3.0 the PGP code was found at run time through an assembly attribute, `[assembly: PgpProvider(typeof(...))]`, meant for the `UiPath.Cryptography.Activities.Extended` assembly of the same package. That attribute is now obsolete and no longer read: an assembly that declares it still loads, but its provider no longer receives PGP calls. With FIPS mode on, PGP fails as described above whatever is installed.
 
 ## Coded workflows
 

@@ -4,12 +4,12 @@
 
 ## FIPS mode
 
-When the operating system is in FIPS mode (Windows: the policy "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"; Linux: `/proc/sys/crypto/fips_enabled` is `1`), Connect fails with an error that says so for:
+When the operating system is in FIPS mode (Windows: the policy "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"; Linux: `/proc/sys/crypto/fips_enabled` is `1`; a value that is neither `0` nor `1` also counts as FIPS mode), Connect and the connection dialog (Test Connection) fail with an error that says so for:
 
 - the Oracle provider (`Oracle.ManagedDataAccess.Client`): its managed driver has its own cryptography instead of the operating system's;
-- database providers that other packages bring.
+- database providers that other packages bring: they are not looked up, initialized or offered in the provider lists.
 
-SQL Server, SQLite, OLE DB, ODBC and the providers registered on the machine work as before. Nothing changes when FIPS mode is off.
+SQL Server, SQLite, OLE DB, ODBC and the providers registered on the machine by other means work as before. Nothing changes when FIPS mode is off.
 
 ## Documentation
 

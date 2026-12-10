@@ -47,12 +47,18 @@ namespace UiPath.Data.ConnectionUI.Dialog
                 typeof(ConnectionDialogProviderAttribute).Assembly);
 
         /// <summary>
-        /// Returns every dialog provider that is available now: Oracle when UiPath.Database offers its provider (not in
-        /// FIPS mode), then those of other installed packages.
+        /// Returns every dialog provider that is available now: Oracle when UiPath.Database offers its provider, then those
+        /// of other installed packages. None when the operating system is in FIPS mode (the same rule as
+        /// <see cref="DatabaseProviders"/>), without looking at the installed packages.
         /// </summary>
         public static IReadOnlyList<IConnectionDialogProvider> GetAll()
         {
             var all = new List<IConnectionDialogProvider>();
+            if (!DatabaseProviders.Allowed())
+            {
+                return all;
+            }
+
             if (DatabaseProviders.Find(DatabaseConstants.OracleProvider) != null)
             {
                 all.Add(Oracle());

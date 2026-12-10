@@ -98,8 +98,12 @@ namespace UiPath.FTP
             if (!String.IsNullOrEmpty(ftpConfiguration.ClientCertificatePath))
             {
                 PrivateKeyFile keyFile = LoadPrivateKeyFile(ftpConfiguration, keyFileOptions, fipsMode);
-                var keyFiles = new[] { keyFile };
-                authMethods.Add(new PrivateKeyAuthenticationMethod(ftpConfiguration.Username, keyFiles));
+
+                // In FIPS mode the client signs only with RSA-SHA2 or ECDSA, never with ssh-rsa (RSA with SHA-1).
+                IPrivateKeySource key = fipsMode
+                    ? SftpFipsKeyFile.RestrictSignatures(keyFile) ?? throw new SshException(Resources.FipsPrivateKeyNotLoaded)
+                    : keyFile;
+                authMethods.Add(new PrivateKeyAuthenticationMethod(ftpConfiguration.Username, key));
             }
 
             // Register keyboard-interactive when a password is configured, mirroring the
@@ -117,6 +121,13 @@ namespace UiPath.FTP
 
         private static PrivateKeyFile LoadPrivateKeyFile(FtpConfiguration ftpConfiguration, PrivateKeyFileOptions keyFileOptions, bool fipsMode)
         {
+            // In FIPS mode a key whose decryption is not FIPS approved (MD5 key derivation, PBES1 or PKCS#12 schemes) is
+            // refused before the key loader decrypts it.
+            if (fipsMode && !SftpFipsKeyFile.IsAllowed(File.ReadAllText(ftpConfiguration.ClientCertificatePath)))
+            {
+                throw new SshException(Resources.FipsPrivateKeyNotLoaded);
+            }
+
             try
             {
                 return new PrivateKeyFile(ftpConfiguration.ClientCertificatePath, ftpConfiguration.ClientCertificatePassword, certificateFileName: null, options: keyFileOptions);

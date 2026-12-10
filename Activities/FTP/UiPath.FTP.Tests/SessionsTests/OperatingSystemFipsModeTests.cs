@@ -53,7 +53,6 @@ namespace UiPath.FTP.Tests.SessionsTests
         [InlineData("1\n", true)]
         [InlineData("0", false)]
         [InlineData("0\n", false)]
-        [InlineData("", false)]
         public void ReadLinuxSwitch_ReadsTheFlagFile(string content, bool expected)
         {
             string path = Path.Combine(Path.GetTempPath(), $"fips_enabled-{Guid.NewGuid():N}");
@@ -61,6 +60,28 @@ namespace UiPath.FTP.Tests.SessionsTests
             try
             {
                 Assert.Equal(expected, OperatingSystemFipsMode.ReadLinuxSwitch(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("\n")]
+        [InlineData("2")]
+        [InlineData("yes")]
+        [InlineData("1 0")]
+        public void ReadLinuxSwitch_AnyOtherContentThrows_SoIsEnabledCountsItAsOn(string content)
+        {
+            // An indeterminate value must not count as an explicit "off".
+            string path = Path.Combine(Path.GetTempPath(), $"fips_enabled-{Guid.NewGuid():N}");
+            File.WriteAllText(path, content);
+            try
+            {
+                Assert.Throws<InvalidDataException>(() => OperatingSystemFipsMode.ReadLinuxSwitch(path));
+                Assert.True(OperatingSystemFipsMode.IsEnabled(() => OperatingSystemFipsMode.ReadLinuxSwitch(path)));
             }
             finally
             {

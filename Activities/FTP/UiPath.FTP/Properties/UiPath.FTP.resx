@@ -146,6 +146,6 @@
     <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
   </data>
   <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
-    <value>The private key file could not be loaded. The operating system is in FIPS mode, where Ed25519 keys and keys in the encrypted OpenSSH format are not supported. Use an RSA or ECDSA key in PEM or PKCS#8 format.</value>
+    <value>The private key file could not be loaded. The operating system is in FIPS mode, where only RSA and ECDSA keys are supported, either unencrypted (PEM, PKCS#8 or OpenSSH format) or in PKCS#8 format encrypted with PBES2 (PBKDF2 and AES). Ed25519 keys, encrypted OpenSSH and SSH.COM keys, PEM keys encrypted with a passphrase ("Proc-Type: 4,ENCRYPTED") and PKCS#8 keys encrypted with another scheme are not supported. RSA keys sign with RSA-SHA2 only.</value>
   </data>
 </root>

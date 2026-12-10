@@ -33,10 +33,10 @@ namespace UiPath.Database
         /// </summary>
         public static void RegisterExtraFactories()
         {
+            // GetAll returns nothing in FIPS mode, so no provider is initialized or registered then.
             foreach (IDatabaseProvider provider in DatabaseProviders.GetAll())
             {
-                provider.Initialize();
-                DbProviderFactories.RegisterFactory(provider.ProviderName, provider.Factory);
+                DatabaseProviders.Register(provider);
             }
         }
     }

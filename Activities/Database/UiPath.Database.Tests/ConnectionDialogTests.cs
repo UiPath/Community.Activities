@@ -377,6 +377,46 @@ namespace UiPath.Database.Tests
         }
     }
 
+    [Collection(FipsModeCollection.Name)]
+    public class ConnectionDialogFipsModeTests
+    {
+        [Fact]
+        public void FipsMode_TheDialogOffersNoPackageProvider()
+        {
+            using (UiPath.Shared.Fips.OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                Assert.Empty(ConnectionDialogProviders.GetAll());
+
+                var configuration = new DataConnectionConfiguration();
+                Assert.DoesNotContain("OracleManagedDataAccess", configuration.DataSources.Keys);
+            }
+        }
+
+        [Theory]
+        [InlineData(DatabaseConstants.OracleProvider)]
+        [InlineData("Fake.Provider")]
+        public void FipsMode_TheDialogRefusesOracleAndPackageProviders(string provider)
+        {
+            FipsModeTests.UseTheFakeProviderOutsideFipsMode();
+
+            using (UiPath.Shared.Fips.OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                var exception = Assert.Throws<InvalidOperationException>(() => new AdoDotNetConnectionProperties(provider));
+
+                Assert.Equal(string.Format(UiPath.Database.Properties.Resources.DatabaseProviderNotAllowedInFipsMode, provider), exception.Message);
+            }
+        }
+
+        [Fact]
+        public void FipsMode_TheDialogKeepsTheBuiltInProviders()
+        {
+            using (UiPath.Shared.Fips.OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                Assert.NotNull(new AdoDotNetConnectionProperties(DatabaseConstants.SQLiteProvider));
+            }
+        }
+    }
+
     public class OracleDialogProviderTests
     {
         [Fact]

@@ -7,7 +7,7 @@ namespace UiPath.Cryptography.Pgp
     /// Marked the <see cref="IPgpProvider"/> of an assembly. No longer read: OpenPGP is built into UiPath.Cryptography.
     /// Kept because it shipped with UiPath.Cryptography.Activities 3.0.0.
     /// </summary>
-    [Obsolete("No longer used: OpenPGP is built into UiPath.Cryptography.")]
+    [Obsolete("No longer read: OpenPGP always runs the implementation built into UiPath.Cryptography, and a provider declared with this attribute receives no calls.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
     public sealed class PgpProviderAttribute : Attribute

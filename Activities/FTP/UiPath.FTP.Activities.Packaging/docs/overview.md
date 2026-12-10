@@ -45,7 +45,7 @@ SFTP offers, in this order of preference:
 - the algorithms of the operating system cryptography: key exchange `ecdh-sha2-nistp256/384/521`, ciphers AES (CTR, CBC, GCM) and 3DES, HMAC SHA-1/SHA-2, host and client keys RSA and ECDSA;
 - algorithms the operating system does not provide, implemented with BouncyCastle: `ssh-ed25519` keys, `curve25519-sha256`, Diffie-Hellman key exchanges (group 1, 14, 16, group exchange), the `ssh-dss` host key, Blowfish, Twofish, CAST128 and RC4 ciphers, MD5 and truncated MACs, encrypted OpenSSH private keys. Legacy ones are offered last.
 
-**FIPS mode.** When the operating system is in FIPS mode (Windows: the policy "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"; Linux: `/proc/sys/crypto/fips_enabled` is `1`), SFTP uses only FIPS approved algorithms of the operating system cryptography:
+**FIPS mode.** When the operating system is in FIPS mode (Windows: the policy "System cryptography: Use FIPS compliant algorithms for encryption, hashing, and signing"; Linux: `/proc/sys/crypto/fips_enabled` is `1`; a value that is neither `0` nor `1` also counts as FIPS mode), SFTP uses only FIPS approved algorithms of the operating system cryptography:
 
 | Kind | Used in FIPS mode |
 |------|-------------------|
@@ -53,6 +53,7 @@ SFTP offers, in this order of preference:
 | Cipher | `aes128/192/256-ctr`, `aes128-gcm@openssh.com`, `aes256-gcm@openssh.com`, `aes128/192/256-cbc` |
 | MAC | `hmac-sha2-256`, `hmac-sha2-512` and their `-etm@openssh.com` variants |
 | Host key | `ecdsa-sha2-nistp256/384/521`, `rsa-sha2-256`, `rsa-sha2-512` and their certificate variants |
-| Client key file | RSA and ECDSA keys in PEM or PKCS#8 format |
+| Client key file | RSA and ECDSA keys: unencrypted (PEM, PKCS#8 or OpenSSH format), or PKCS#8 encrypted with PBES2 (PBKDF2 and AES) |
+| Client signature | `rsa-sha2-512`, `rsa-sha2-256` (RSA keys), `ecdsa-sha2-nistp256/384/521` (ECDSA keys) |
 
-Everything else (including `3des-cbc`, `hmac-sha1`, `ssh-rsa`, Ed25519 keys and encrypted OpenSSH keys) is not used. A server that offers none of the listed algorithms fails the connection with an error that says the operating system is in FIPS mode and names the algorithms that were not used; a key file that needs an unused algorithm fails with a similar error. FTP and FTPS are not affected (FTPS uses the TLS of the operating system). Nothing in a workflow changes when FIPS mode is off.
+Everything else (including `3des-cbc`, `hmac-sha1`, `ssh-rsa`, Ed25519 keys, encrypted OpenSSH and SSH.COM keys, PEM keys encrypted with a passphrase (`Proc-Type: 4,ENCRYPTED`, whose key is derived with MD5) and PKCS#8 keys encrypted with another scheme) is not used. A server that offers none of the listed algorithms fails the connection with an error that says the operating system is in FIPS mode and names the algorithms that were not used; a key file that needs an unused algorithm fails with a similar error. FTP and FTPS are not affected (FTPS uses the TLS of the operating system). Nothing in a workflow changes when FIPS mode is off.
