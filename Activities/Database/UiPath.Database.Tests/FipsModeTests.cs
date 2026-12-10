@@ -105,6 +105,60 @@ namespace UiPath.Database.Tests
             }
         }
 
+        [Fact]
+        public void FipsMode_RefusesAPackageProviderWhoseFactoryGetterReturnsANewInstanceEachTime()
+        {
+            var provider = new NewFactoryEachTimeProvider();
+            using (OperatingSystemFipsMode.OverrideForTests(false))
+            {
+                DatabaseProviders.Register(provider);
+            }
+
+            Assert.True(provider.FactoryReads > 0);
+            Assert.True(DbProviderFactories.TryGetFactory(NewFactoryEachTimeProvider.Name, out _));
+
+            using (OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                var exception = Assert.Throws<InvalidOperationException>(
+                    () => new DatabaseConnection().Initialize("Data Source=:memory:", NewFactoryEachTimeProvider.Name));
+
+                Assert.Equal(FipsMessage(NewFactoryEachTimeProvider.Name), exception.Message);
+            }
+        }
+
+        /// <summary>A package provider whose <see cref="IDatabaseProvider.Factory"/> returns a new object on each read.</summary>
+        private sealed class NewFactoryEachTimeProvider : IDatabaseProvider
+        {
+            public const string Name = "NewFactoryEachTime.Provider";
+
+            public int FactoryReads { get; private set; }
+
+            public string ProviderName => Name;
+
+            public DbProviderFactory Factory
+            {
+                get
+                {
+                    FactoryReads++;
+                    return new HostSqliteFactory();
+                }
+            }
+
+            public bool SupportsBulk => false;
+
+            public void Initialize()
+            {
+            }
+
+            public bool Owns(DbConnection connection) => false;
+
+            public BulkOps.IBulkOperations CreateBulkOperations() => null;
+
+            public bool TryUpdateParameterType(DbParameter parameter, Type clrType) => false;
+
+            public string GetCreateTempTableSql(string tempTableName, string columnList, string sourceTable) => null;
+        }
+
         /// <summary>A factory the host registers by other means: not the instance the package provider registered.</summary>
         private sealed class HostSqliteFactory : DbProviderFactory
         {

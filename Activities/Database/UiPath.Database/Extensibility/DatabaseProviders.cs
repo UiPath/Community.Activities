@@ -96,8 +96,13 @@ namespace UiPath.Database.Extensibility
         internal static void Register(IDatabaseProvider provider)
         {
             provider.Initialize();
-            RegisteredFactories[provider.ProviderName] = provider.Factory;
-            DbProviderFactories.RegisterFactory(provider.ProviderName, provider.Factory);
+
+            // Read once: the FIPS check compares the registered factory by reference, so both must hold the same instance
+            // even when the provider's getters return a new object on each call.
+            string providerName = provider.ProviderName;
+            DbProviderFactory factory = provider.Factory;
+            RegisteredFactories[providerName] = factory;
+            DbProviderFactories.RegisterFactory(providerName, factory);
         }
 
         // Whether the factory registered under the name now is the one a package provider registered (not one that replaced it).
