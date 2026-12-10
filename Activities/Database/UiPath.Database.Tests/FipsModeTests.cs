@@ -80,6 +80,38 @@ namespace UiPath.Database.Tests
         }
 
         [Fact]
+        public void FipsMode_KeepsAFactoryThatReplacedAPackageRegistration()
+        {
+            // A package provider registered the name earlier; the host then registered its own factory under it.
+            UseTheFakeProviderOutsideFipsMode();
+            DbProviderFactories.RegisterFactory("Fake.Provider", new HostSqliteFactory());
+            try
+            {
+                using (OperatingSystemFipsMode.OverrideForTests(true))
+                using (var connection = new DatabaseConnection().Initialize("Data Source=:memory:", "Fake.Provider"))
+                {
+                    Assert.Equal(ConnectionState.Open, connection.State);
+                }
+            }
+            finally
+            {
+                // Back to the package provider's factory, which FIPS mode refuses again.
+                UseTheFakeProviderOutsideFipsMode();
+            }
+
+            using (OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                Assert.Throws<InvalidOperationException>(() => new DatabaseConnection().Initialize("Data Source=:memory:", "Fake.Provider"));
+            }
+        }
+
+        /// <summary>A factory the host registers by other means: not the instance the package provider registered.</summary>
+        private sealed class HostSqliteFactory : DbProviderFactory
+        {
+            public override DbConnection CreateConnection() => new SqliteConnection();
+        }
+
+        [Fact]
         public void FipsMode_DoesNotLookAtInstalledPackages()
         {
             int lookups = 0;

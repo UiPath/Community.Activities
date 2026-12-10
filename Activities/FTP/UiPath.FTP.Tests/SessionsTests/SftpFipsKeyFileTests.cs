@@ -83,10 +83,33 @@ namespace UiPath.FTP.Tests.SessionsTests
         }
 
         [Fact]
+        public void LoadCheckedPrivateKey_LoadsOnlyTheBytesItChecked()
+        {
+            // The loader gets the checked bytes, not a path it could read again: refused bytes never reach it, and allowed
+            // bytes load with no key file on disk at all.
+            byte[] refused = Encoding.ASCII.GetBytes(LegacyEncryptedPem(Rsa()));
+            var exception = Assert.Throws<SshException>(() => SftpSession.LoadCheckedPrivateKey(refused, Passphrase, new PrivateKeyFileOptions()));
+            Assert.Equal(Properties.Resources.FipsPrivateKeyNotLoaded, exception.Message);
+            Assert.Null(exception.InnerException);
+
+            byte[] allowed = Encoding.ASCII.GetBytes(EncryptedPkcs8(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256));
+            PrivateKeyFile key = SftpSession.LoadCheckedPrivateKey(allowed, Passphrase, new PrivateKeyFileOptions());
+            Assert.Contains(key.HostKeyAlgorithms, algorithm => algorithm.Name == "rsa-sha2-256");
+        }
+
+        [Fact]
+        public void IsAllowed_DecodesBytesAsTheKeyLoaderDoes()
+        {
+            byte[] withBom = Encoding.UTF8.GetPreamble().Concat(Encoding.ASCII.GetBytes(LegacyEncryptedPem(Rsa()))).ToArray();
+            Assert.False(SftpFipsKeyFile.IsAllowed(withBom));
+        }
+
+        [Fact]
         public void IsAllowed_LeavesATextThatIsNoKeyToTheKeyLoader()
         {
             Assert.True(SftpFipsKeyFile.IsAllowed("not a key"));
-            Assert.True(SftpFipsKeyFile.IsAllowed(null));
+            Assert.True(SftpFipsKeyFile.IsAllowed((string)null));
+            Assert.True(SftpFipsKeyFile.IsAllowed((byte[])null));
         }
 
         [Fact]

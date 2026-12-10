@@ -27,7 +27,7 @@ namespace UiPath.Database.Extensibility
 
         // The provider names whose factory this assembly registered from a provider of this class, so that FIPS mode can
         // refuse them even when such a factory is still registered in DbProviderFactories.
-        private static readonly ConcurrentDictionary<string, byte> RegisteredNames = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, DbProviderFactory> RegisteredFactories = new ConcurrentDictionary<string, DbProviderFactory>(StringComparer.OrdinalIgnoreCase);
 
         // Not readonly so that tests can put in a catalog of their own.
         internal static ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute> Catalog =
@@ -75,9 +75,9 @@ namespace UiPath.Database.Extensibility
         internal static bool Allowed() => !OperatingSystemFipsMode.IsEnabled();
 
         /// <summary>
-        /// Throws when the operating system is in FIPS mode and <paramref name="providerName"/> is Oracle or a provider
-        /// whose factory came from this class. Other names (the built-in providers and factories registered on the machine
-        /// by other means) pass.
+        /// Throws when the operating system is in FIPS mode and <paramref name="providerName"/> is Oracle, or a name whose
+        /// factory registered now is one this class registered from a package provider. Other names pass: the built-in
+        /// providers, and factories registered on the machine by other means, also under a name a package provider used before.
         /// </summary>
         internal static void EnsureAllowedInFipsMode(string providerName)
         {
@@ -86,7 +86,7 @@ namespace UiPath.Database.Extensibility
                 return;
             }
 
-            if (providerName.Equals(DatabaseConstants.OracleProvider, StringComparison.OrdinalIgnoreCase) || RegisteredNames.ContainsKey(providerName))
+            if (providerName.Equals(DatabaseConstants.OracleProvider, StringComparison.OrdinalIgnoreCase) || IsPackageFactoryRegistered(providerName))
             {
                 throw new InvalidOperationException(string.Format(Resources.DatabaseProviderNotAllowedInFipsMode, providerName));
             }
@@ -96,9 +96,15 @@ namespace UiPath.Database.Extensibility
         internal static void Register(IDatabaseProvider provider)
         {
             provider.Initialize();
-            RegisteredNames[provider.ProviderName] = 0;
+            RegisteredFactories[provider.ProviderName] = provider.Factory;
             DbProviderFactories.RegisterFactory(provider.ProviderName, provider.Factory);
         }
+
+        // Whether the factory registered under the name now is the one a package provider registered (not one that replaced it).
+        private static bool IsPackageFactoryRegistered(string providerName) =>
+            RegisteredFactories.TryGetValue(providerName, out DbProviderFactory packageFactory)
+            && DbProviderFactories.TryGetFactory(providerName, out DbProviderFactory current)
+            && ReferenceEquals(current, packageFactory);
 
         // Separate and not inlined: compiling a caller must not load the Oracle provider type.
         [MethodImpl(MethodImplOptions.NoInlining)]

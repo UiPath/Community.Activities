@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Formats.Asn1;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -25,7 +26,8 @@ namespace UiPath.FTP.Fips
         // The pattern UiPath.SSH.NET's PrivateKeyFile reads a key file with, so that both see the same key.
         private const string PrivateKeyPattern = @"^-+ *BEGIN (?<keyName>\w+( \w+)*) *-+\r?\n((Proc-Type: 4,ENCRYPTED\r?\nDEK-Info: (?<cipherName>[A-Z0-9-]+),(?<salt>[a-fA-F0-9]+)\r?\n\r?\n)|(Comment: ""?[^\r\n]*""?\r?\n))?(?<data>([a-zA-Z0-9/+=]{1,80}\r?\n)+)(\r?\n)?-+ *END \k<keyName> *-+";
 
-        private static readonly Regex PrivateKeyRegex = new Regex(PrivateKeyPattern, RegexOptions.Multiline | RegexOptions.ExplicitCapture);
+        // A key file is a few kilobytes; the timeout only bounds a hostile file.
+        private static readonly Regex PrivateKeyRegex = new Regex(PrivateKeyPattern, RegexOptions.Multiline | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
 
         private const uint Ssh2KeyMagic = 0x3f6ff9eb;
         private const string Pbes2 = "1.2.840.113549.1.5.13";
@@ -48,9 +50,31 @@ namespace UiPath.FTP.Fips
         /// Whether the key file may be loaded in FIPS mode: not encrypted, or a PKCS#8 key encrypted with PBES2 (PBKDF2 with
         /// HMAC-SHA and AES-CBC). A text that is not a key file passes: the key loader reports it.
         /// </summary>
+        public static bool IsAllowed(byte[] keyFile)
+        {
+            if (keyFile == null)
+            {
+                return true;
+            }
+
+            // Decoded as the key loader decodes the stream it is given (StreamReader defaults).
+            using var reader = new StreamReader(new MemoryStream(keyFile, writable: false));
+            return IsAllowed(reader.ReadToEnd());
+        }
+
+        /// <inheritdoc cref="IsAllowed(byte[])"/>
         public static bool IsAllowed(string keyFileText)
         {
-            Match match = PrivateKeyRegex.Match(keyFileText ?? string.Empty);
+            Match match;
+            try
+            {
+                match = PrivateKeyRegex.Match(keyFileText ?? string.Empty);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return false;
+            }
+
             if (!match.Success)
             {
                 return true;

@@ -121,18 +121,33 @@ namespace UiPath.FTP
 
         private static PrivateKeyFile LoadPrivateKeyFile(FtpConfiguration ftpConfiguration, PrivateKeyFileOptions keyFileOptions, bool fipsMode)
         {
+            if (!fipsMode)
+            {
+                return new PrivateKeyFile(ftpConfiguration.ClientCertificatePath, ftpConfiguration.ClientCertificatePassword, certificateFileName: null, options: keyFileOptions);
+            }
+
             // In FIPS mode a key whose decryption is not FIPS approved (MD5 key derivation, PBES1 or PKCS#12 schemes) is
-            // refused before the key loader decrypts it.
-            if (fipsMode && !SftpFipsKeyFile.IsAllowed(File.ReadAllText(ftpConfiguration.ClientCertificatePath)))
+            // refused before the key loader decrypts it. The file is read once: the loader gets the bytes that were checked.
+            byte[] keyBytes = File.ReadAllBytes(ftpConfiguration.ClientCertificatePath);
+            return LoadCheckedPrivateKey(keyBytes, ftpConfiguration.ClientCertificatePassword, keyFileOptions);
+        }
+
+        /// <summary>
+        /// FIPS mode: checks the key file bytes and loads those same bytes.
+        /// </summary>
+        internal static PrivateKeyFile LoadCheckedPrivateKey(byte[] keyBytes, string passphrase, PrivateKeyFileOptions keyFileOptions)
+        {
+            if (!SftpFipsKeyFile.IsAllowed(keyBytes))
             {
                 throw new SshException(Resources.FipsPrivateKeyNotLoaded);
             }
 
             try
             {
-                return new PrivateKeyFile(ftpConfiguration.ClientCertificatePath, ftpConfiguration.ClientCertificatePassword, certificateFileName: null, options: keyFileOptions);
+                using var keyStream = new MemoryStream(keyBytes, writable: false);
+                return new PrivateKeyFile(keyStream, passphrase, certificate: null, options: keyFileOptions);
             }
-            catch (Exception exception) when (fipsMode && (exception is SshException || exception is NotSupportedException))
+            catch (Exception exception) when (exception is SshException || exception is NotSupportedException)
             {
                 // Without extensions the key loader has no bcrypt KDF and no Ed25519 key type, so those keys fail here.
                 throw new SshException(Resources.FipsPrivateKeyNotLoaded, exception);
