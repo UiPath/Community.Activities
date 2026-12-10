@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
+using UiPath.FTP.Extended;
 
 namespace UiPath.FTP.Extensibility
 {
@@ -31,24 +33,27 @@ namespace UiPath.FTP.Extensibility
     }
 
     /// <summary>
-    /// Finds the extensions that installed packages provide. Done for every connection and never remembered: Studio and
-    /// the robot load assemblies lazily, so an assembly that is not loaded now may be loaded by the next connection.
+    /// The built-in extension (the algorithms of version 3.1.3 that the operating system cannot provide) and the extensions
+    /// that installed packages provide. Done for every connection and never remembered: Studio and the robot load
+    /// assemblies lazily, so an assembly that is not loaded now may be loaded by the next connection. Never used when the
+    /// operating system is in FIPS mode (see <see cref="SftpSession"/>).
     /// </summary>
     internal static class SftpCryptoExtensionDiscovery
     {
         /// <summary>
-        /// Assemblies loaded by name when they are not loaded yet. Loading only succeeds when the assembly is installed;
-        /// a missing assembly simply means there is no extension.
+        /// Assemblies loaded by name when they are not loaded yet. None: the algorithms that used to come from
+        /// UiPath.FTP.Activities.Extended are built in (<see cref="BuiltIn"/>).
         /// </summary>
-        internal static readonly string[] WellKnownAssemblies = { "UiPath.FTP.Activities.Extended" };
+        internal static readonly string[] WellKnownAssemblies = Array.Empty<string>();
 
         private static readonly string OwnAssemblyName = typeof(SftpCryptoExtensionAttribute).Assembly.GetName().Name;
 
         /// <summary>
-        /// Returns the explicit extensions followed by the discovered ones, without a second instance of the same type.
+        /// Returns the explicit extensions followed by the built-in one and the discovered ones, without a second instance
+        /// of the same type.
         /// </summary>
         /// <param name="explicitExtensions">The extensions of <see cref="FtpConfiguration.CryptoExtensions"/>.</param>
-        /// <param name="discover">Whether to look for extensions of installed packages.</param>
+        /// <param name="discover">Whether to add the built-in extension and the extensions of installed packages.</param>
         public static IReadOnlyList<ISftpCryptoExtension> Combine(IEnumerable<ISftpCryptoExtension> explicitExtensions, bool discover)
         {
             var result = new List<ISftpCryptoExtension>(explicitExtensions ?? Enumerable.Empty<ISftpCryptoExtension>());
@@ -57,14 +62,19 @@ namespace UiPath.FTP.Extensibility
                 return result;
             }
 
-            // The filter looks at the result while it grows, so two discovered extensions of the same type are added once.
-            foreach (ISftpCryptoExtension found in Discover().Where(f => !result.Any(existing => existing != null && existing.GetType() == f.GetType())))
+            // The filter looks at the result while it grows, so two extensions of the same type are added once.
+            foreach (ISftpCryptoExtension found in new[] { BuiltIn() }.Concat(Discover()).Where(f => !result.Any(existing => existing != null && existing.GetType() == f.GetType())))
             {
                 result.Add(found);
             }
 
             return result;
         }
+
+        /// <summary>A new instance of the built-in extension, for one connection.</summary>
+        // Separate and not inlined: compiling Combine must not load the extension, whose algorithms use BouncyCastle.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static ISftpCryptoExtension BuiltIn() => new ExtendedSftpCryptoExtension();
 
         public static IReadOnlyList<ISftpCryptoExtension> Discover() =>
             Discover(LoadedAssemblies(), WellKnownAssemblies, name => Assembly.Load(new AssemblyName(name)));

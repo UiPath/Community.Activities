@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Markup;
 
 [assembly: InternalsVisibleTo("UiPath.Database.Tests")]
+[assembly: InternalsVisibleTo("UiPath.Database.Activities.API.Tests")]
 [assembly: XmlnsDefinition("http://schemas.uipath.com/workflow/activities", "UiPath.Database")]
 [assembly: ComVisible(false)]
 [assembly: Guid("f777d44b-6d3e-41f0-9f98-ef63dca44e7b")]

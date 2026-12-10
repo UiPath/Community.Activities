@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.Linq;
 using UiPath.Data.ConnectionUI.Dialog;
 using UiPath.Database;
-using UiPath.Database.Extended.Design;
 using Xunit;
 
 namespace UiPath.Database.Tests
@@ -381,12 +380,9 @@ namespace UiPath.Database.Tests
     public class OracleDialogProviderTests
     {
         [Fact]
-        public void TheDialogCatalogFindsTheOracleProviderOfTheExtendedDesignAssembly()
+        public void TheDialogOffersTheBuiltInOracleProvider()
         {
             Assert.Contains(ConnectionDialogProviders.GetAll(), p => p is OracleConnectionDialogProvider);
-            Assert.Equal(
-                "UiPath.Database.Activities.Extended.Design",
-                typeof(OracleConnectionDialogProvider).Assembly.GetName().Name);
         }
 
         [Fact]

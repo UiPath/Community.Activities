@@ -21,18 +21,19 @@ Each activity category follows this layout:
 
 Every activity has three parts: **Activity** (runtime logic) → **ViewModel** (design-time UI) → **Metadata JSON** (wiring and display). Property names on the ViewModel must exactly match the Activity’s property names.
 
-### Packs with a core and an extended package (FTP)
+### FIPS mode (FTP, Cryptography, Database)
 
-The FTP pack ships two NuGet packages built from one solution (`Activities/Activities.FTP.sln`):
+FTP, Cryptography and Database ship one package each, and each package also contains code that is not limited to the cryptography of the operating system. It is kept apart inside the core library of the pack:
 
-| Folder | Produces | Content |
-|---|---|---|
-| `UiPath.FTP.Core.Activities.Packaging` | `UiPath.FTP.Core.Activities` | The activities, view models, texts and icons. Uses only the cryptography of the operating system. |
-| `UiPath.FTP.Activities.Packaging` | `UiPath.FTP.Activities` | Depends on the core package and adds the SFTP algorithms the operating system does not provide (implemented with BouncyCastle). Projects that already use `UiPath.FTP.Activities` keep working as before. |
+| Pack | Where | What it adds | Library |
+|---|---|---|---|
+| FTP | `UiPath.FTP/Extended/` (`ExtendedSftpCryptoExtension`) | SFTP algorithms the operating system does not provide (Ed25519, curve25519, Diffie-Hellman, legacy ciphers and MACs) | BouncyCastle |
+| Cryptography | `UiPath.Cryptography/Pgp/PgpImplementation.cs` (`PgpProvider`) | OpenPGP | PgpCore, BouncyCastle |
+| Database | `UiPath.Database/Extensibility/OracleDatabaseProvider.cs`, `BulkOps/OracleBulkOperations.cs`, and the Oracle page of the connection dialog | The Oracle provider | Oracle.ManagedDataAccess.Core |
 
-The activities live only in the core package. The extended package ships `UiPath.FTP.Extended` (assembly `UiPath.FTP.Activities.Extended`), which registers its algorithms through the extension registry of `UiPath.FTP` (`ISftpCryptoExtension`, found automatically when a connection is opened), plus its own copy of `ActivitiesMetadata.json` and the icons so that Studio Web lists the package and shows the activities.
+When the operating system is in FIPS mode (`OperatingSystemFipsMode` in `Activities/Shared/UiPath.Shared.Fips`: `BCryptGetFipsAlgorithmMode` on Windows, `/proc/sys/crypto/fips_enabled` on Linux), the packs refuse what is not FIPS approved instead of running it: FTP keeps only an allow-list of SFTP algorithms and uses no extension, Cryptography throws for DES, TripleDES, RC2, Rijndael, ChaCha20-Poly1305, PGP and HMAC-MD5, and Database throws for Oracle and for providers from other packages. The refusal comes before any code that uses those libraries, so .NET never loads them (it loads an assembly only when a method that uses its types runs). Keep every type of those libraries inside the places listed above and reach them only after the FIPS check; the `FipsModeLibraryLoadTests` of each pack prove it. Add any new algorithm to the FIPS checks of its pack (allow-lists, not block-lists).
 
-When you add, rename or remove an FTP activity, change `ActivitiesMetadata.json` in `UiPath.FTP.Activities` **and** the copy in `UiPath.FTP.Extended/Resources`; `ManifestTests` in `UiPath.FTP.Extended.Tests` fails when the two differ. When you pack both packages into the same folder, build both packaging projects with the same dev revision, otherwise the extended package may require a core dev version that was not packed: `dotnet build Activities/Activities.FTP.sln -c Debug -p:FtpDevRevision=500` (CI passes `/p:Version` and does not need this).
+Tests that switch FIPS mode on use `OperatingSystemFipsMode.OverrideForTests`, which is process-wide: put them in the `FipsModeCollection` of their test project.
 
 ### Building and Testing
 

@@ -1,26 +1,30 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using UiPath.Shared.Fips;
 
 namespace UiPath.Database.Extensibility
 {
     /// <summary>
-    /// Finds the providers that installed packages bring, for example the Oracle provider of
-    /// <c>UiPath.Database.Activities</c> (see <see cref="ExtensionCatalog{TExtension, TAttribute}"/>).
+    /// The providers that are not built into ADO.NET registration: the Oracle provider of this assembly, and the providers
+    /// that other installed packages declare (see <see cref="ExtensionCatalog{TExtension, TAttribute}"/>).
     /// </summary>
+    /// <remarks>
+    /// When the operating system is in FIPS mode the Oracle provider is not offered (its driver carries its own network
+    /// encryption ciphers), and nothing here touches an Oracle type, so the driver is never loaded.
+    /// </remarks>
     public static class DatabaseProviders
     {
-        /// <summary>
-        /// Assemblies loaded by name when they are not loaded yet. Loading only succeeds when the assembly is installed;
-        /// a missing assembly simply means there is no extra provider.
-        /// </summary>
-        internal static readonly string[] WellKnownAssemblies = { "UiPath.Database.Activities.Extended" };
+        private static IDatabaseProvider _oracle;
 
-        // Not readonly so that tests can put in a catalog whose loading fails.
+        // Not readonly so that tests can put in a catalog of their own.
         internal static ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute> Catalog =
             new ExtensionCatalog<IDatabaseProvider, DatabaseProviderAttribute>(
                 attribute => attribute.ProviderType,
-                WellKnownAssemblies,
+                Array.Empty<string>(),
                 typeof(DatabaseProviderAttribute).Assembly);
 
         /// <summary>Returns the provider with the given ADO.NET provider name, or null.</summary>
@@ -39,7 +43,8 @@ namespace UiPath.Database.Extensibility
                 return null;
             }
 
-            return Catalog.Find(provider => string.Equals(provider.ProviderName, providerName, StringComparison.OrdinalIgnoreCase), out loadError);
+            Func<IDatabaseProvider, bool> match = provider => string.Equals(provider.ProviderName, providerName, StringComparison.OrdinalIgnoreCase);
+            return BuiltIn().FirstOrDefault(match) ?? Catalog.Find(match, out loadError);
         }
 
         /// <summary>Returns the provider that owns <paramref name="connection"/>, or null.</summary>
@@ -50,10 +55,18 @@ namespace UiPath.Database.Extensibility
                 return null;
             }
 
-            return Catalog.Find(provider => provider.Owns(connection));
+            return BuiltIn().FirstOrDefault(provider => provider.Owns(connection)) ?? Catalog.Find(provider => provider.Owns(connection));
         }
 
-        /// <summary>Returns every provider that is installed now.</summary>
-        public static IReadOnlyList<IDatabaseProvider> GetAll() => Catalog.GetAll();
+        /// <summary>Returns every provider that is available now.</summary>
+        public static IReadOnlyList<IDatabaseProvider> GetAll() => BuiltIn().Concat(Catalog.GetAll()).ToList();
+
+        /// <summary>The providers of this assembly; none when the operating system is in FIPS mode.</summary>
+        internal static IReadOnlyList<IDatabaseProvider> BuiltIn() =>
+            OperatingSystemFipsMode.IsEnabled() ? Array.Empty<IDatabaseProvider>() : new[] { Oracle() };
+
+        // Separate and not inlined: compiling a caller must not load the Oracle provider type.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static IDatabaseProvider Oracle() => LazyInitializer.EnsureInitialized(ref _oracle, () => new OracleDatabaseProvider());
     }
 }

@@ -762,17 +762,17 @@ namespace UiPath.Cryptography
 
         #endregion
 
-        #region PGP (delegated to the provider of the extended package)
+        #region PGP (delegated to the built-in provider)
 
-        // In FIPS mode no PGP call reaches the provider, so PgpCore and BouncyCastle are never loaded.
+        private static readonly IPgpProvider BuiltInPgpProvider = new PgpProvider();
+
+        // In FIPS mode no PGP call reaches the provider, so PgpCore and BouncyCastle are never loaded: only
+        // PgpImplementation uses their types, and nothing else in this assembly calls it.
         private static IPgpProvider GetPgpProvider()
         {
             EnsureAllowedInFipsMode(EncryptionAlgorithm.PGP);
-            return PgpProviderLocator.GetProvider();
+            return BuiltInPgpProvider;
         }
-
-        // OpenPGP needs PgpCore and BouncyCastle, which this assembly does not reference. The implementation is found by
-        // PgpProviderLocator; without the extended package these calls throw an InvalidOperationException that says so.
 
         public static byte[] PgpEncrypt(byte[] inputBytes, Stream publicKeyStream, Stream privateKeyStream = null, string passphrase = null, bool sign = false)
             => GetPgpProvider().Encrypt(inputBytes, publicKeyStream, privateKeyStream, passphrase, sign);

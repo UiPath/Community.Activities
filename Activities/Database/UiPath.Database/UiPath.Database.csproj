@@ -17,6 +17,8 @@
         <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
         <PackageReference Include="UiPath.Workflow" />
         <PackageReference Include="Microsoft.Data.SqlClient" />
+        <!-- Oracle provider (Extensibility/OracleDatabaseProvider.cs, BulkOps/OracleBulkOperations.cs only); never loaded in FIPS mode. -->
+        <PackageReference Include="Oracle.ManagedDataAccess.Core" />
     </ItemGroup>
 
     <ItemGroup>

@@ -12,6 +12,9 @@
 		<PackageReference Include="UiPath.Workflow.Runtime" />
 		<PackageReference Include="UiPath.Workflow" />
 		<PackageReference Include="System.Formats.Asn1" />
+		<!-- OpenPGP (Pgp/PgpImplementation.cs only); never loaded when the operating system is in FIPS mode. -->
+		<PackageReference Include="PgpCore" />
+		<PackageReference Include="BouncyCastle.Cryptography" />
 	</ItemGroup>
 
 	<ItemGroup>

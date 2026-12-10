@@ -65,11 +65,11 @@ stages:
     parameters:
       dependsOn: [ Build ]
       toolsRevision: b35a788d4eecad8a0ef389233148e9728998e460
-      # Scan only the core package. UiPath.Database.Activities adds the managed Oracle driver, whose
-      # network encryption uses Oracle's own ciphers instead of the OS crypto module, so it can never
-      # pass the FIPS OS-crypto rules and is left out on purpose. Update this id if the core
-      # package is renamed: the scan fails the build when no package matches it.
-      only: 'UiPath.Database.Core.Activities'
+      # UiPath.Database.Activities ships the managed Oracle driver, whose network encryption uses
+      # Oracle's own ciphers, so the scan reports it; failOnViolation stays off (the stage warns). When
+      # the operating system is in FIPS mode the package refuses the Oracle provider at run time.
+      # The scan fails the build when no package matches this id.
+      only: 'UiPath.Database.Activities'
 
   - stage: CreateAndSetupBYOSAgent
     dependsOn:

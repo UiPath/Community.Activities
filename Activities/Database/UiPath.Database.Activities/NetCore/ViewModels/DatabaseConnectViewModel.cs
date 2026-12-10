@@ -27,7 +27,7 @@ namespace UiPath.Database.Activities.NetCore.ViewModels
     {
         private const string DefaultProviderNameValue = DatabaseConstants.SqlServerProvider;
 
-        // The built-in providers followed by the ones installed packages bring (Oracle comes with the extended package).
+        // The built-in providers, then those of DatabaseProviders (Oracle, except in FIPS mode, and those of other packages).
         private static string[] GetProviderNameDataSourceItems() =>
             new[] { DatabaseConstants.SqlServerProvider, DatabaseConstants.OleDbProvider, DatabaseConstants.OdbcProvider }
                 .Concat(DatabaseProviders.GetAll().Select(provider => provider.ProviderName))

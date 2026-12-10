@@ -1,12 +1,14 @@
 using System;
+using System.ComponentModel;
 
 namespace UiPath.Cryptography.Pgp
 {
     /// <summary>
-    /// Marks the <see cref="IPgpProvider"/> of an assembly, for example the extended package:
-    /// <c>[assembly: PgpProvider(typeof(MyProvider))]</c>. The type must be a public, non-abstract class with a public
-    /// parameterless constructor.
+    /// Marked the <see cref="IPgpProvider"/> of an assembly. No longer read: OpenPGP is built into UiPath.Cryptography.
+    /// Kept because it shipped with UiPath.Cryptography.Activities 3.0.0.
     /// </summary>
+    [Obsolete("No longer used: OpenPGP is built into UiPath.Cryptography.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
     [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
     public sealed class PgpProviderAttribute : Attribute
     {
