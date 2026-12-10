@@ -634,6 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>PGP 私密金鑰的密碼不正確。</value>
   </data>
+  <data name="PgpProviderNotInstalled" xml:space="preserve">
+    <value>PGP 無法使用。PGP 活動和加密活動的 PGP 選項需要 UiPath.Cryptography.Activities 套件（擴充套件），此套件會將 OpenPGP 實作新增至 UiPath.Cryptography.Core.Activities。安裝該套件，或使用其他演算法。</value>
+  </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>提供的私密金鑰與加密資料不相符。請確認您使用的私密金鑰正確無誤。</value>
   </data>

@@ -4,9 +4,8 @@ using UiPath.Cryptography.Enums;
 namespace UiPath.Cryptography.Pgp
 {
     /// <summary>
-    /// The OpenPGP operations of the Cryptography activities. OpenPGP has no operating system equivalent, so the implementation is
-    /// not part of this package: the extended package (<c>UiPath.Cryptography.Activities</c>) provides it and is found
-    /// automatically (see <see cref="PgpProviderAttribute"/>).
+    /// The OpenPGP operations of the Cryptography activities. The implementation is built in (PgpCore and BouncyCastle); this
+    /// interface stays public because it shipped with UiPath.Cryptography.Activities 3.0.0.
     /// </summary>
     public interface IPgpProvider
     {

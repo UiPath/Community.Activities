@@ -293,37 +293,27 @@ namespace UiPath.Database
         }
 
         /// <summary>
-        /// Creates a connection for a provider that is not built in: first an installed extra provider (for example the
-        /// Oracle provider of the extended package), then the providers registered on the machine.
+        /// Creates a connection for a provider that is not built into ADO.NET registration: first a provider of
+        /// <see cref="DatabaseProviders"/> (Oracle, or one of another installed package), then the providers registered on
+        /// the machine.
         /// </summary>
         private DbConnection CreateConnectionOfOtherProvider(string providerName)
         {
-            _provider = DatabaseProviders.Find(providerName, out Exception loadError);
+            // In FIPS mode the providers of DatabaseProviders are not used, and not even looked up (the lookup returns
+            // nothing): Oracle and the factories registered from such a provider are refused here, before anything is
+            // created; factories registered on the machine by other means are used as before.
+            DatabaseProviders.EnsureAllowedInFipsMode(providerName);
+
+            _provider = DatabaseProviders.Find(providerName);
             _providerResolved = true;
             if (_provider != null)
             {
-                _provider.Initialize();
-                DbProviderFactories.RegisterFactory(_provider.ProviderName, _provider.Factory);
+                DatabaseProviders.Register(_provider);
                 return _provider.Factory.CreateConnection();
             }
 
-            DbProviderFactory factory;
-            try
-            {
-                factory = DbProviderFactories.GetFactory(providerName);
-            }
-            catch (ArgumentException) when (providerName.Equals(DatabaseConstants.OracleProvider, StringComparison.OrdinalIgnoreCase))
-            {
-                // The Oracle provider moved to the extended package. If the package is installed but could not be loaded,
-                // say so instead of claiming it is not installed.
-                if (loadError != null)
-                    throw new InvalidOperationException(string.Format(Resources.DatabaseProviderFailedToLoad, providerName, loadError.Message), loadError);
-
-                throw new InvalidOperationException(string.Format(Resources.DatabaseProviderNotInstalled, providerName));
-            }
-
             // Other registered providers are used as before; their own failures propagate unchanged.
-            return factory.CreateConnection();
+            return DbProviderFactories.GetFactory(providerName).CreateConnection();
         }
 
         /// <summary>The extra provider of the current connection, or null for the built-in providers.</summary>

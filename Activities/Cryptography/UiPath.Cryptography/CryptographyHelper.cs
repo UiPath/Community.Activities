@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using UiPath.Cryptography.Enums;
 using UiPath.Cryptography.Pgp;
 using UiPath.Cryptography.Properties;
+using UiPath.Shared.Fips;
 
 #pragma warning disable CS0618 // obsolete encryption algorithm
 
@@ -49,6 +50,8 @@ namespace UiPath.Cryptography
 
         public static byte[] HashDataWithKey(KeyedHashAlgorithms keyedHashAlgorithm, byte[] inputBytes, byte[] keyBytes)
         {
+            EnsureAllowedInFipsMode(keyedHashAlgorithm);
+
             byte[] result;
 
             using (HashAlgorithm algorithm = GetKeyedHashAlgorithm(keyedHashAlgorithm))
@@ -85,6 +88,8 @@ namespace UiPath.Cryptography
 
         private static byte[] EncryptDataCore(EncryptionAlgorithm algorithm, byte[] inputBytes, byte[] passwordBytes, int iterations)
         {
+            EnsureAllowedInFipsMode(algorithm);
+
             if (algorithm == EncryptionAlgorithm.PGP)
                 throw new ArgumentException("Use PGP-specific methods for PGP encryption.", nameof(algorithm));
 
@@ -126,6 +131,8 @@ namespace UiPath.Cryptography
 
         private static byte[] DecryptDataCore(EncryptionAlgorithm algorithm, byte[] inputBytes, byte[] passwordBytes, int iterations)
         {
+            EnsureAllowedInFipsMode(algorithm);
+
             if (algorithm == EncryptionAlgorithm.PGP)
                 throw new ArgumentException("Use PGP-specific methods for PGP decryption.", nameof(algorithm));
 
@@ -178,6 +185,8 @@ namespace UiPath.Cryptography
         {
             switch (algorithm)
             {
+                case EncryptionAlgorithm.DES:       // withdrawn (FIPS 46-3), not approved
+                case EncryptionAlgorithm.TripleDES: // disallowed for encryption after 2023 (SP 800-131A Rev. 2)
                 case EncryptionAlgorithm.RC2:
                 case EncryptionAlgorithm.Rijndael:
                 case EncryptionAlgorithm.ChaCha20Poly1305: // FIPS 140-3 added it (2023) but not yet broadly validated
@@ -192,6 +201,32 @@ namespace UiPath.Cryptography
 
                 default:
                     return true;
+            }
+        }
+
+        /// <summary>
+        /// Whether the hash or keyed hash algorithm is FIPS approved. MD5 is not; SHA-1 and HMAC-SHA1 are still
+        /// approved for hashing and message authentication (not for digital signatures).
+        /// </summary>
+        public static bool IsFipsCompliant(KeyedHashAlgorithms algorithm) => algorithm != KeyedHashAlgorithms.HMACMD5;
+
+        /// <summary>
+        /// Throws when the operating system is in FIPS mode and the algorithm is not FIPS approved
+        /// (<see cref="IsFipsCompliant(EncryptionAlgorithm)"/>). Decryption is refused too.
+        /// </summary>
+        internal static void EnsureAllowedInFipsMode(EncryptionAlgorithm algorithm)
+        {
+            if (!IsFipsCompliant(algorithm) && OperatingSystemFipsMode.IsEnabled())
+            {
+                throw new CryptographicException(string.Format(Resources.FipsAlgorithmNotAllowed, algorithm));
+            }
+        }
+
+        internal static void EnsureAllowedInFipsMode(KeyedHashAlgorithms algorithm)
+        {
+            if (!IsFipsCompliant(algorithm) && OperatingSystemFipsMode.IsEnabled())
+            {
+                throw new CryptographicException(string.Format(Resources.FipsAlgorithmNotAllowed, algorithm));
             }
         }
 
@@ -434,6 +469,8 @@ namespace UiPath.Cryptography
         /// </summary>
         public static byte[] EncryptDataRaw(EncryptionAlgorithm algorithm, byte[] inputBytes, byte[] keyBytes, byte[] iv)
         {
+            EnsureAllowedInFipsMode(algorithm);
+
             if (algorithm == EncryptionAlgorithm.PGP)
                 throw new ArgumentException("Use PGP-specific methods for PGP encryption.", nameof(algorithm));
 
@@ -500,6 +537,8 @@ namespace UiPath.Cryptography
         /// </summary>
         public static byte[] DecryptDataRaw(EncryptionAlgorithm algorithm, byte[] inputBytes, byte[] keyBytes)
         {
+            EnsureAllowedInFipsMode(algorithm);
+
             if (algorithm == EncryptionAlgorithm.PGP)
                 throw new ArgumentException("Use PGP-specific methods for PGP decryption.", nameof(algorithm));
 
@@ -569,6 +608,8 @@ namespace UiPath.Cryptography
         /// </summary>
         public static byte[] EncryptDataOpenSslEnc(EncryptionAlgorithm algorithm, byte[] inputBytes, byte[] passwordBytes, int iterations, AesKeySize aesKeySize = AesKeySize.Aes256)
         {
+            EnsureAllowedInFipsMode(algorithm);
+
             if (algorithm == EncryptionAlgorithm.PGP)
                 throw new ArgumentException("Use PGP-specific methods for PGP encryption.", nameof(algorithm));
 
@@ -632,6 +673,8 @@ namespace UiPath.Cryptography
         /// </summary>
         public static byte[] DecryptDataOpenSslEnc(EncryptionAlgorithm algorithm, byte[] inputBytes, byte[] passwordBytes, int iterations, AesKeySize aesKeySize = AesKeySize.Aes256)
         {
+            EnsureAllowedInFipsMode(algorithm);
+
             if (algorithm == EncryptionAlgorithm.PGP)
                 throw new ArgumentException("Use PGP-specific methods for PGP decryption.", nameof(algorithm));
 
@@ -719,58 +762,65 @@ namespace UiPath.Cryptography
 
         #endregion
 
-        #region PGP (delegated to the provider of the extended package)
+        #region PGP (delegated to the built-in provider)
 
-        // OpenPGP needs PgpCore and BouncyCastle, which this assembly does not reference. The implementation is found by
-        // PgpProviderLocator; without the extended package these calls throw an InvalidOperationException that says so.
+        private static readonly IPgpProvider BuiltInPgpProvider = new PgpProvider();
+
+        // In FIPS mode no PGP call reaches the provider, so PgpCore and BouncyCastle are never loaded: only
+        // PgpImplementation uses their types, and nothing else in this assembly calls it.
+        private static IPgpProvider GetPgpProvider()
+        {
+            EnsureAllowedInFipsMode(EncryptionAlgorithm.PGP);
+            return BuiltInPgpProvider;
+        }
 
         public static byte[] PgpEncrypt(byte[] inputBytes, Stream publicKeyStream, Stream privateKeyStream = null, string passphrase = null, bool sign = false)
-            => PgpProviderLocator.GetProvider().Encrypt(inputBytes, publicKeyStream, privateKeyStream, passphrase, sign);
+            => GetPgpProvider().Encrypt(inputBytes, publicKeyStream, privateKeyStream, passphrase, sign);
 
         public static void PgpEncryptStream(Stream inputStream, Stream outputStream, Stream publicKeyStream, Stream privateKeyStream = null, string passphrase = null, bool sign = false)
-            => PgpProviderLocator.GetProvider().EncryptStream(inputStream, outputStream, publicKeyStream, privateKeyStream, passphrase, sign);
+            => GetPgpProvider().EncryptStream(inputStream, outputStream, publicKeyStream, privateKeyStream, passphrase, sign);
 
         public static byte[] PgpDecrypt(byte[] inputBytes, Stream privateKeyStream, string passphrase, Stream publicKeyStream = null, bool verifySignature = false)
-            => PgpProviderLocator.GetProvider().Decrypt(inputBytes, privateKeyStream, passphrase, publicKeyStream, verifySignature);
+            => GetPgpProvider().Decrypt(inputBytes, privateKeyStream, passphrase, publicKeyStream, verifySignature);
 
         public static void PgpDecryptStream(Stream inputStream, Stream outputStream, Stream privateKeyStream, string passphrase, Stream publicKeyStream = null, bool verifySignature = false)
-            => PgpProviderLocator.GetProvider().DecryptStream(inputStream, outputStream, privateKeyStream, passphrase, publicKeyStream, verifySignature);
+            => GetPgpProvider().DecryptStream(inputStream, outputStream, privateKeyStream, passphrase, publicKeyStream, verifySignature);
 
         public static string PgpEncryptText(string input, Stream publicKeyStream, Stream privateKeyStream = null, string passphrase = null, bool sign = false)
-            => PgpProviderLocator.GetProvider().EncryptText(input, publicKeyStream, privateKeyStream, passphrase, sign);
+            => GetPgpProvider().EncryptText(input, publicKeyStream, privateKeyStream, passphrase, sign);
 
         public static string PgpDecryptText(string input, Stream privateKeyStream, string passphrase, Stream publicKeyStream = null, bool verifySignature = false)
-            => PgpProviderLocator.GetProvider().DecryptText(input, privateKeyStream, passphrase, publicKeyStream, verifySignature);
+            => GetPgpProvider().DecryptText(input, privateKeyStream, passphrase, publicKeyStream, verifySignature);
 
         public static void PgpGenerateKeys(string publicKeyPath, string privateKeyPath, string username, string password, RsaKeySize keySize = RsaKeySize.Rsa4096)
-            => PgpProviderLocator.GetProvider().GenerateKeys(publicKeyPath, privateKeyPath, username, password, keySize);
+            => GetPgpProvider().GenerateKeys(publicKeyPath, privateKeyPath, username, password, keySize);
 
         public static byte[] PgpSign(byte[] inputBytes, Stream privateKeyStream, string passphrase)
-            => PgpProviderLocator.GetProvider().Sign(inputBytes, privateKeyStream, passphrase);
+            => GetPgpProvider().Sign(inputBytes, privateKeyStream, passphrase);
 
         public static byte[] PgpClearSign(byte[] inputBytes, Stream privateKeyStream, string passphrase)
-            => PgpProviderLocator.GetProvider().ClearSign(inputBytes, privateKeyStream, passphrase);
+            => GetPgpProvider().ClearSign(inputBytes, privateKeyStream, passphrase);
 
         public static string PgpSignText(string input, Stream privateKeyStream, string passphrase)
-            => PgpProviderLocator.GetProvider().SignText(input, privateKeyStream, passphrase);
+            => GetPgpProvider().SignText(input, privateKeyStream, passphrase);
 
         public static string PgpClearSignText(string input, Stream privateKeyStream, string passphrase)
-            => PgpProviderLocator.GetProvider().ClearSignText(input, privateKeyStream, passphrase);
+            => GetPgpProvider().ClearSignText(input, privateKeyStream, passphrase);
 
         public static bool PgpVerify(byte[] inputBytes, Stream publicKeyStream)
-            => PgpProviderLocator.GetProvider().Verify(inputBytes, publicKeyStream);
+            => GetPgpProvider().Verify(inputBytes, publicKeyStream);
 
         public static bool PgpVerifyClear(byte[] inputBytes, Stream publicKeyStream)
-            => PgpProviderLocator.GetProvider().VerifyClear(inputBytes, publicKeyStream);
+            => GetPgpProvider().VerifyClear(inputBytes, publicKeyStream);
 
         public static bool PgpVerifyText(string input, Stream publicKeyStream)
-            => PgpProviderLocator.GetProvider().VerifyText(input, publicKeyStream);
+            => GetPgpProvider().VerifyText(input, publicKeyStream);
 
         public static bool PgpVerifyClearText(string input, Stream publicKeyStream)
-            => PgpProviderLocator.GetProvider().VerifyClearText(input, publicKeyStream);
+            => GetPgpProvider().VerifyClearText(input, publicKeyStream);
 
         public static bool PgpVerifyPublicKey(Stream publicKeyStream)
-            => PgpProviderLocator.GetProvider().VerifyPublicKey(publicKeyStream);
+            => GetPgpProvider().VerifyPublicKey(publicKeyStream);
 
         #endregion
 

@@ -32,9 +32,10 @@ namespace UiPath.FTP
         public IList<ISftpCryptoExtension> CryptoExtensions { get; } = new List<ISftpCryptoExtension>();
 
         /// <summary>
-        /// Gets or sets whether SFTP connections also use the extensions that installed packages provide (assemblies that
-        /// declare an <see cref="SftpCryptoExtensionAttribute"/>, such as the extended FTP package). The extensions in
-        /// <see cref="CryptoExtensions"/> come first. Default: <see langword="true"/>.
+        /// Gets or sets whether SFTP connections also use the built-in additional algorithms (those of version 3.1.3 that
+        /// the operating system cannot provide) and the extensions that installed packages provide (assemblies that declare
+        /// an <see cref="SftpCryptoExtensionAttribute"/>). The extensions in <see cref="CryptoExtensions"/> come first.
+        /// Ignored when the operating system is in FIPS mode, where no extension is used. Default: <see langword="true"/>.
         /// </summary>
         public bool DiscoverCryptoExtensions { get; set; } = true;
 

@@ -129,6 +129,12 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>Numărul de coloane furnizat din DataTable trebuie să corespundă numărului de coloane din tabelul bazei de date.</value>
   </data>
+  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
+    <value>Furnizorul de baze de date „{0}” nu este disponibil. Instalați pachetul UiPath.Database.Activities, care îl include.</value>
+  </data>
+  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
+    <value>Furnizorul de baze de date &quot;{0}&quot; este instalat, dar nu a putut fi încărcat: {1} Asigurați-vă că pachetele UiPath.Database.Activities și UiPath.Database.Core.Activities au aceeași versiune.</value>
+  </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>Conexiunea nu este inițializată</value>
   </data>

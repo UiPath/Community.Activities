@@ -10,7 +10,7 @@ namespace UiPath.Database
     public static class DatabaseHelper
     {
         /// <summary>
-        /// Registers the built-in providers. Extra providers (for example Oracle, from the extended package) are
+        /// Registers the built-in providers. The providers of <see cref="DatabaseProviders"/> (Oracle, or those of other packages) are
         /// registered when a connection of that provider is created.
         /// </summary>
         public static void RegisterFactories(bool isWindows)
@@ -28,15 +28,15 @@ namespace UiPath.Database
         }
 
         /// <summary>
-        /// Registers the providers that installed packages bring (for example Oracle, from the extended package), so that
+        /// Registers the providers of <see cref="DatabaseProviders"/> (Oracle, except in FIPS mode, and those of other packages), so that
         /// designers can list them and create their connection string builders.
         /// </summary>
         public static void RegisterExtraFactories()
         {
+            // GetAll returns nothing in FIPS mode, so no provider is initialized or registered then.
             foreach (IDatabaseProvider provider in DatabaseProviders.GetAll())
             {
-                provider.Initialize();
-                DbProviderFactories.RegisterFactory(provider.ProviderName, provider.Factory);
+                DatabaseProviders.Register(provider);
             }
         }
     }

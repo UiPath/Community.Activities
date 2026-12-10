@@ -634,6 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>PGP özel anahtarının parolası yanlış.</value>
   </data>
+  <data name="PgpProviderNotInstalled" xml:space="preserve">
+    <value>PGP kullanılamıyor. PGP aktiviteleri ve şifreleme aktivitelerinin PGP seçeneği, OpenPGP uygulamasını UiPath.Cryptography.Core.Activities&apos;e ekleyen UiPath.Cryptography.Activities paketine (genişletilmiş paket) ihtiyaç duyar. Yükleyin veya başka bir algoritma kullanın.</value>
+  </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>Sağlanan özel anahtar şifrelenmiş verilerle eşleşmiyor. Doğru özel anahtarı kullandığınızdan emin olun.</value>
   </data>

@@ -5,19 +5,20 @@ using UiPath.Database.BulkOps;
 namespace UiPath.Database.Extensibility
 {
     /// <summary>
-    /// A database provider that is not part of the base package, for example the Oracle provider of the extended
-    /// package. Declare it with <see cref="DatabaseProviderAttribute"/> on the assembly that contains it; the base
-    /// package finds it with <see cref="DatabaseProviders"/>.
+    /// A database provider that ADO.NET does not register by default, such as the built-in Oracle provider, or one of
+    /// another installed package. A package declares it with <see cref="DatabaseProviderAttribute"/> on the assembly that
+    /// contains it; UiPath.Database finds it with <see cref="DatabaseProviders"/>. When the operating system is in FIPS
+    /// mode such providers are refused.
     /// </summary>
     /// <remarks>
     /// The type must be a public, non-abstract class with a public parameterless constructor. One instance is created
     /// per process and reused.
     /// <para>
-    /// This interface ships in the base package and is implemented by extension packages that can be installed at a
-    /// different version than the base package. Never add, remove or change a member: a mismatch fails to load the
+    /// This interface is public and may be implemented by assemblies of other packages, installed at a different
+    /// version than UiPath.Database. Never add, remove or change a member: a mismatch fails to load the
     /// extension with a <see cref="TypeLoadException"/>. The same holds for every other type the extension implements,
     /// such as <see cref="BulkOps.IBulkOperations"/>. Add new capabilities as separate, optional interfaces that the
-    /// base package tests for with <c>is</c>.
+    /// UiPath.Database tests for with <c>is</c>.
     /// </para>
     /// </remarks>
     public interface IDatabaseProvider
@@ -57,7 +58,7 @@ namespace UiPath.Database.Extensibility
     }
 
     /// <summary>
-    /// Marks an <see cref="IDatabaseProvider"/> of an assembly so that the base package finds it automatically:
+    /// Marks an <see cref="IDatabaseProvider"/> of an assembly so that UiPath.Database finds it automatically:
     /// <c>[assembly: DatabaseProvider(typeof(MyProvider))]</c>.
     /// </summary>
     [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]

@@ -97,23 +97,14 @@ namespace UiPath.Database.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The database provider "{0}" is not available. Install the UiPath.Database.Activities package, which includes it..
+        ///   Looks up a localized string similar to The operating system is in FIPS mode, and the database provider "{0}" runs encryption outside the operating system's FIPS approved cryptography....
         /// </summary>
-        public static string DatabaseProviderNotInstalled {
+        public static string DatabaseProviderNotAllowedInFipsMode {
             get {
-                return ResourceManager.GetString("DatabaseProviderNotInstalled", resourceCulture);
+                return ResourceManager.GetString("DatabaseProviderNotAllowedInFipsMode", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The database provider "{0}" is installed but could not be loaded: {1} Make sure the UiPath.Database.Activities and UiPath.Database.Core.Activities packages have the same version..
-        /// </summary>
-        public static string DatabaseProviderFailedToLoad {
-            get {
-                return ResourceManager.GetString("DatabaseProviderFailedToLoad", resourceCulture);
-            }
-        }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Connection is not initialized.
         /// </summary>

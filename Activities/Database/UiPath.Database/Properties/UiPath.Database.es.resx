@@ -129,6 +129,12 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>El número de columnas proporcionado en la TablaDeDatos debe coincidir con el número de columnas en la tabla de la base de datos.</value>
   </data>
+  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
+    <value>El proveedor de base de datos &quot;{0}&quot; no está disponible. Instale el paquete UiPath.Database.Activities, que lo incluye.</value>
+  </data>
+  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
+    <value>El proveedor de base de datos &quot;{0}&quot; está instalado pero no se ha podido cargar: {1} Asegúrese de que los paquetes UiPath.Database.Activities y UiPath.Database.Core.Activities tengan la misma versión.</value>
+  </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>La conexión no se ha inicializado</value>
   </data>

@@ -56,7 +56,7 @@ namespace UiPath.Data.ConnectionUI.Dialog
                 { DataProvider.SqliteDataProvider.Name, DataProvider.SqliteDataProvider }
             };
 
-            // Databases of installed extra packages (Oracle comes with the extended package).
+            // Oracle (except in FIPS mode) and the databases of other installed packages.
             foreach (IConnectionDialogProvider extra in ConnectionDialogProviders.GetAll())
             {
                 dataSources[extra.DataSource.Name] = extra.DataSource;
