@@ -27,9 +27,10 @@ namespace UiPath.Database.Extensibility
 
         // The provider names whose factory this assembly registered from a provider of this class, so that FIPS mode can
         // refuse them even when such a factory is still registered in DbProviderFactories.
+        // Keyed like DbProviderFactories (case-sensitive), so that names differing only by case keep their own record.
         // Guarded by RegistrationLock together with the DbProviderFactories registration it describes, so that a check never
         // sees one without the other, and overlapping registrations of a name cannot leave them pointing at different factories.
-        private static readonly Dictionary<string, DbProviderFactory> RegisteredFactories = new Dictionary<string, DbProviderFactory>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, DbProviderFactory> RegisteredFactories = new Dictionary<string, DbProviderFactory>(StringComparer.Ordinal);
         private static readonly object RegistrationLock = new object();
 
         // Not readonly so that tests can put in a catalog of their own.

@@ -58,7 +58,8 @@ namespace UiPath.FTP
             }
 
             ConnectionInfo connectionInfo = BuildConnectionInfo(ftpConfiguration, authMethods);
-            if (fipsMode)
+            // No registry exactly in FIPS mode (see above).
+            if (cryptoRegistry is null)
             {
                 _fipsRemovedAlgorithms = SftpFipsPolicy.Restrict(connectionInfo);
             }

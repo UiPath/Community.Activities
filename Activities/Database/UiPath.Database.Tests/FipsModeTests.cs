@@ -149,17 +149,23 @@ namespace UiPath.Database.Tests
                     }
                 });
 
-                Parallel.For(0, 8, _ =>
+                try
                 {
-                    var provider = new NewFactoryEachTimeProvider();
-                    for (int i = 0; i < 2000; i++)
+                    Parallel.For(0, 8, _ =>
                     {
-                        DatabaseProviders.Register(provider);
-                    }
-                });
-
-                stop.Cancel();
-                reader.Wait();
+                        var provider = new NewFactoryEachTimeProvider();
+                        for (int i = 0; i < 2000; i++)
+                        {
+                            DatabaseProviders.Register(provider);
+                        }
+                    });
+                }
+                finally
+                {
+                    // Also when a writer throws: the reader must not keep spinning after the test.
+                    stop.Cancel();
+                    reader.Wait();
+                }
             }
 
             Assert.Equal(0, mismatches);
@@ -170,6 +176,31 @@ namespace UiPath.Database.Tests
             Assert.False(DatabaseProviders.IsPackageFactoryRegistered(name));
         }
 
+        [Fact]
+        public void PackageProvidersWhoseNamesDifferOnlyByCaseKeepTheirOwnRecords()
+        {
+            // ADO.NET keeps such names apart, so FIPS mode must know both factories came from packages.
+            const string upper = "Case.Fips.Provider";
+            const string lower = "case.fips.provider";
+            DatabaseProviders.Register(new NewFactoryEachTimeProvider(upper));
+            DatabaseProviders.Register(new NewFactoryEachTimeProvider(lower));
+
+            Assert.True(DbProviderFactories.TryGetFactory(upper, out DbProviderFactory upperFactory));
+            Assert.True(DbProviderFactories.TryGetFactory(lower, out DbProviderFactory lowerFactory));
+            Assert.NotSame(upperFactory, lowerFactory);
+            Assert.True(DatabaseProviders.IsPackageFactoryRegistered(upper));
+            Assert.True(DatabaseProviders.IsPackageFactoryRegistered(lower));
+
+            using (OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                foreach (string name in new[] { upper, lower })
+                {
+                    var exception = Assert.Throws<InvalidOperationException>(() => new DatabaseConnection().Initialize("Data Source=:memory:", name));
+                    Assert.Equal(FipsMessage(name), exception.Message);
+                }
+            }
+        }
+
         /// <summary>A package provider whose <see cref="IDatabaseProvider.Factory"/> returns a new object on each read.</summary>
         private sealed class NewFactoryEachTimeProvider : IDatabaseProvider
         {
@@ -177,7 +208,12 @@ namespace UiPath.Database.Tests
 
             public int FactoryReads { get; private set; }
 
-            public string ProviderName => Name;
+            public NewFactoryEachTimeProvider(string providerName = Name)
+            {
+                ProviderName = providerName;
+            }
+
+            public string ProviderName { get; }
 
             public DbProviderFactory Factory
             {
