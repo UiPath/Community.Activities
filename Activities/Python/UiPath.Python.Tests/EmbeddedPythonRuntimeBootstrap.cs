@@ -11,8 +11,8 @@ namespace UiPath.Python.Tests
     public static class EmbeddedPythonRuntimeBootstrap
     {
         /// <summary>The embedded runtime versions; each has a python-{version}-embed-amd64.zip under 3rdparty.</summary>
-        public const string Python314 = "3.14.5";
-        public const string Python315 = "3.15.0";
+        public const string Python314 = "3.14.11";
+        public const string Python315 = "3.15.3";
 
         /// <summary>The runtime the tests use unless they ask for a specific one.</summary>
         public const string PythonVersion = Python314;

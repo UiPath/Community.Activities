@@ -46,7 +46,7 @@ namespace UiPath.Python.Tests
         {
             Skip.IfNot(Directory.Exists(EmbeddedRuntimePath));
 
-            // The embeddable runtime bootstrap is 3.14.5 — declare something else entirely.
+            // The embeddable runtime bootstrap is 3.14.11, so declare something else entirely.
             WriteVenvCfg("3.9.0");
 
             Assert.Throws<NotSupportedException>(() => EngineProvider.ValidateInstallation(_venvDir, EmbeddedLibraryPath));
