@@ -42,11 +42,11 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\3rdparty\python-3.14.5-embed-amd64.zip">
-      <Link>EmbeddedPython\python-3.14.5-embed-amd64.zip</Link>
+    <EmbeddedResource Include="..\3rdparty\python-3.14.11-embed-amd64.zip">
+      <Link>EmbeddedPython\python-3.14.11-embed-amd64.zip</Link>
     </EmbeddedResource>
-    <EmbeddedResource Include="..\3rdparty\python-3.15.0-embed-amd64.zip">
-      <Link>EmbeddedPython\python-3.15.0-embed-amd64.zip</Link>
+    <EmbeddedResource Include="..\3rdparty\python-3.15.3-embed-amd64.zip">
+      <Link>EmbeddedPython\python-3.15.3-embed-amd64.zip</Link>
     </EmbeddedResource>
   </ItemGroup>
 </Project>

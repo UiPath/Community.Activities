@@ -10,7 +10,7 @@ namespace UiPath.Python.Activities.Tests
     /// <summary>
     /// Integration tests that exercise the real WF activities end-to-end:
     /// PythonScope &gt; LoadScript &gt; InvokeMethod &gt; GetObject&lt;T&gt;
-    /// using the embedded Python 3.14.5 installation extracted by EmbeddedPythonRuntimeBootstrap.
+    /// using the embedded Python 3.14.11 installation extracted by EmbeddedPythonRuntimeBootstrap.
     /// </summary>
     public class PythonScopeTests
     {
