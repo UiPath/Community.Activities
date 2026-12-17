@@ -34,6 +34,8 @@
 		<PackageReference Update="Newtonsoft.Json" Version="13.0.4" />
 
 		<PackageReference Update="Azure.Identity" Version="1.21.0" />
+		<!-- Azure.Identity 1.21.0 pulls System.Text.Json 10.0.3 through Azure.Core (CVE-2026-128145, CVE-2026-136570). STUD-82988 -->
+		<PackageReference Update="System.Text.Json" Version="10.0.16" />
 
 		<!-- Studio contract-->
 		<PackageReference Update="UiPath.Activities.Contracts" Version="24.10.1" PrivateAssets="All" />

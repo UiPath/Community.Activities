@@ -26,6 +26,7 @@
         <!--Dependencies override to solve FOSSA issues-->
         <PackageReference Include="System.Formats.Asn1" />
         <PackageReference Include="Azure.Identity" />
+        <PackageReference Include="System.Text.Json" />
     </ItemGroup>
     <ItemGroup>
         <Compile Update="Properties\UiPath.Database.Designer.cs">
