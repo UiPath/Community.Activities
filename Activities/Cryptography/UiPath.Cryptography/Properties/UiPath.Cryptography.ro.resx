@@ -634,8 +634,9 @@
   <data name="PgpInvalidPassphrase" xml:space="preserve">
     <value>Parola pentru cheia privată PGP este incorectă.</value>
   </data>
-  <data name="PgpProviderNotInstalled" xml:space="preserve">
-    <value>PGP nu este disponibil. Activitățile PGP și opțiunea PGP a activităților de criptare necesită pachetul UiPath.Cryptography.Activities (pachetul extins), care adaugă implementarea OpenPGP în UiPath.Cryptography.Core.Activities. Instalați-l sau utilizați alt algoritm.</value>
+  <data name="FipsAlgorithmNotAllowed" xml:space="preserve">
+    <value>Sistemul de operare este în modul FIPS, iar {0} nu este un algoritm aprobat conform FIPS, prin urmare nu este utilizat. Alegeți un algoritm aprobat conform FIPS, cum ar fi AES-GCM, AES sau HMAC-SHA256.</value>
+    <comment>{0} is the name of the algorithm, for example DES or PGP.</comment>
   </data>
   <data name="PgpPrivateKeyNotFound" xml:space="preserve">
     <value>Cheia privată furnizată nu corespunde datelor criptate. Asigurați-vă că folosiți cheia privată corectă.</value>

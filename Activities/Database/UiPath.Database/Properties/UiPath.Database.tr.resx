@@ -129,11 +129,9 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>DataTable içindeki sağlanan sütun sayısı, DB tablosundaki sütun sayısıyla eşleşmelidir.</value>
   </data>
-  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
-    <value>Veritabanı sağlayıcısı &quot;{0}&quot; kullanılamıyor. Bu sağlayıcıyı içeren UiPath.Database.Activities paketini yükleyin.</value>
-  </data>
-  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
-    <value>&quot;{0}&quot; veritabanı sağlayıcısı kurulu ancak yüklenemedi: {1} UiPath.Database.Activities ve UiPath.Database.Core.Activities paketlerinin aynı sürümde olduğundan emin olun.</value>
+  <data name="DatabaseProviderNotAllowedInFipsMode" xml:space="preserve">
+    <value>İşletim sistemi FIPS modundadır ve veritabanı sağlayıcısı &quot;{0}&quot;, işletim sisteminin FIPS onaylı şifreleme işlevleri dışında şifreleme gerçekleştirdiğinden kullanılmaz. Yerleşik bir sağlayıcı kullanın (SQL Server, SQLite, ODBC veya OLE DB).</value>
+    <comment>{0} is the provider name, for example Oracle.ManagedDataAccess.Client.</comment>
   </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>Bağlantı başlatılamadı</value>

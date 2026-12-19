@@ -129,11 +129,9 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>O número fornecido de colunas na DataTable deve coincidir com o número de colunas na tabela do banco de dados.</value>
   </data>
-  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
-    <value>O provedor de banco de dados &quot;{0}&quot; não está disponível. Instale o pacote UiPath.Database.Activities, que o inclui.</value>
-  </data>
-  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
-    <value>O provedor de banco de dados &quot;{0}&quot; está instalado, mas não pôde ser carregado: {1} Certifique-se de que os pacotes UiPath.Database.Activities e UiPath.Database.Core.Activities tenham a mesma versão.</value>
+  <data name="DatabaseProviderNotAllowedInFipsMode" xml:space="preserve">
+    <value>O sistema operacional está no modo FIPS, e o provedor de banco de dados &quot;{0}&quot; criptografa fora da criptografia aprovada pelo FIPS do sistema operacional, então ele não é usado. Use um provedor integrado (SQL Server, SQLite, ODBC ou OLE DB).</value>
+    <comment>{0} is the provider name, for example Oracle.ManagedDataAccess.Client.</comment>
   </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>A conexão não foi inicializada</value>

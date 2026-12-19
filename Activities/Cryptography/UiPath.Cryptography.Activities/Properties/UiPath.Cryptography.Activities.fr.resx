@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="FipsComplianceWarning" xml:space="preserve">
-    <value>L’algorithme sélectionné n’est pas compatible pour une implémentation FIPS. Il est possible qu’il ne fonctionne pas sur certaines machines.</value>
+    <value>L’algorithme sélectionné n’est pas adapté au mode FIPS. Il échoue sur les machines dont le système d’exploitation est en mode FIPS.</value>
   </data>
   <data name="ChaCha20Poly1305NotSupported" xml:space="preserve">
     <value>ChatCha20-Poly1305 n’est pas pris en charge sur cette plate-forme. Utilisez plutôt AES-GCM, ou exécutez sur une plate-forme prenant en charge ChatCha20-Poly1305 (Linux avec OpenSSL ou Windows 10 1809/Server 2019 ou version ultérieure).</value>

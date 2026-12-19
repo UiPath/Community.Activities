@@ -141,4 +141,11 @@
   <data name="SecurePassword" xml:space="preserve">
     <value>セキュリティで保護された文字列を使用</value>
   </data>
+  <data name="FipsNoAllowedSftpAlgorithm" xml:space="preserve">
+    <value>オペレーティング システムが FIPS モードであり、SFTP サーバーはそのモードで使用されるアルゴリズムを提供しません。FIPS モードでは、オペレーティング システムが実装する FIPS 承認アルゴリズム (ECDH キー交換、AES、HMAC-SHA2、ECDSA、および RSA-SHA2 ホスト キー) のみが接続で使用され、{0} または拡張機能によって追加されたアルゴリズムは使用されません。</value>
+    <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
+  </data>
+  <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
+    <value>秘密キー ファイルを読み込めませんでした。オペレーティング システムが FIPS モードであり、暗号化されていない (PEM、PKCS#8、または OpenSSH 形式) または PBES2 (PBKDF2 および AES) で暗号化された PKCS#8 形式の RSA キーと ECDSA キーのみがサポートされています。Ed25519 キー、暗号化された OpenSSH キーと SSH.COM キー、パスフレーズ (&quot;Proc-Type: 4,ENCRYPTED&quot;) で暗号化された PEM キー、および別のスキームで暗号化された PKCS#8 キーはサポートされていません。RSA キーは RSA-SHA2 でのみ署名します。</value>
+  </data>
 </root>
