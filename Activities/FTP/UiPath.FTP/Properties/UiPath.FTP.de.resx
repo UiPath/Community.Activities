@@ -141,4 +141,11 @@
   <data name="SecurePassword" xml:space="preserve">
     <value>Sichere Zeichenfolge verwenden</value>
   </data>
+  <data name="FipsNoAllowedSftpAlgorithm" xml:space="preserve">
+    <value>Das Betriebssystem befindet sich im FIPS-Modus, und der SFTP-Server bietet keinen Algorithmus an, der in diesem Modus verwendet wird. Im FIPS-Modus nutzt die Verbindung ausschließlich von FIPS genehmigte Algorithmen, die das Betriebssystem implementiert (ECDH-Schlüsselaustausch, AES, HMAC-SHA2, ECDSA und RSA-SHA2-Hostschlüssel), und verwendet weder {0} noch durch eine Erweiterung hinzugefügte Algorithmen.</value>
+    <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
+  </data>
+  <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
+    <value>Die Datei mit dem privaten Schlüssel konnte nicht geladen werden. Das Betriebssystem befindet sich im FIPS-Modus, in dem nur RSA- und ECDSA-Schlüssel unterstützt werden, entweder unverschlüsselt (im PEM-, PKCS#8- oder OpenSSH-Format) oder im PKCS#8-Format, verschlüsselt mit PBES2 (PBKDF2 und AES). Ed25519-Schlüssel, verschlüsselte OpenSSH- und SSH.COM-Schlüssel, mit einer Passphrase verschlüsselte PEM-Schlüssel („Proc-Type: 4,ENCRYPTED“) sowie mit einem anderen Verfahren verschlüsselte PKCS#8-Schlüssel werden nicht unterstützt. RSA-Schlüssel signieren ausschließlich mit RSA-SHA2.</value>
+  </data>
 </root>

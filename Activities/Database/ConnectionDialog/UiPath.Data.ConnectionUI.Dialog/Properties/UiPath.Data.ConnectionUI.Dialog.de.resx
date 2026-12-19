@@ -283,7 +283,7 @@
     <value>&lt;other&gt; </value>
   </data>
   <data name="Error_Label" xml:space="preserve">
-    <value>Fehler</value>
+    <value>Error</value>
   </data>
   <data name="FileName_Label" xml:space="preserve">
     <value>Name der Datenbankdatei:</value>

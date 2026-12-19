@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="FipsComplianceWarning" xml:space="preserve">
-    <value>선택한 알고리즘이 FIPS를 준수하여 구현되지 않았습니다. 이로 인해 일부 머신에서 작동하지 않을 수 있습니다.</value>
+    <value>선택한 알고리즘은 FIPS 승인을 받지 않았습니다. 운영 체제가 FIPS 모드인 머신에서는 작동하지 않습니다.</value>
   </data>
   <data name="ChaCha20Poly1305NotSupported" xml:space="preserve">
     <value>ChaCha20-Poly1305는 이 플랫폼에서 지원되지 않습니다. 대신 AES-GCM을 사용하거나, ChaCha20-Poly1305를 제공하는 플랫폼(OpenSSL이 설치된 Linux, 또는 Windows 10 1809 / Server 2019 이상)에서 실행하십시오.</value>
