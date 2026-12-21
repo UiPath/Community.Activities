@@ -9,7 +9,7 @@ using UiPath.Cryptography.Enums;
 
 namespace UiPath.Cryptography.Activities.API
 {
-    internal class CryptographyService : ICryptographyService
+    internal partial class CryptographyService : ICryptographyService
     {
         // ── Symmetric ─────────────────────────────────────────────────────────
 

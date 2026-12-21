@@ -149,6 +149,101 @@ namespace UiPath.Cryptography.Activities.Tests
         }
 
         // ────────────────────────────────────────────────────────────────────────
+        // ML-KEM hybrid format, version 1: "UPKM" ‖ 0x01 ‖ parameter set ‖ ML-KEM ciphertext ‖
+        // nonce(12) ‖ AES-256-GCM ciphertext ‖ tag(16). Each message was produced by
+        // PostQuantumHelper.MLKemEncrypt for the fixed (seed-form PKCS#8) private key next to it.
+        // ────────────────────────────────────────────────────────────────────────
+
+        private const string MLKem768PrivateKeyPem =
+            "-----BEGIN PRIVATE KEY-----\n" +
+            "MFQCAQAwCwYJYIZIAWUDBAQCBEKAQIg17GQae2xRlidXbHsFCKvHs4rCuce80S3F\n" +
+            "c4fCJb8Z8dT0UGM0X6z63GFgoMnNNdb9sLv+RvS2YRWKnLIX3Eo=\n" +
+            "-----END PRIVATE KEY-----\n";
+
+        private const string MLKem768MessageBase64 =
+            "VVBLTQEBBw8XpoGOM18c5ueuwKGIbe82rDX6qpplLq7qIRBt91KXsNgObSqZYYn0KM7QrknMeUNhXforREhw4DztM2/UqSG8" +
+            "5bUtaRJktyHQ0uRHY5lOsOZCuLWRTlpy08Y0hAsN/51HaCgBPklmtEjYWAzlVGAbOD7IdubKYL/Ct84JY4btGRuS90Rqbxmw" +
+            "WrhdTaQr4dBT086WmvjLkJ02hVPZvjWardNqf8ClVMyA73tk/BpPCe/iwvfzmnPatYoCXeyu18KvjwQeStqkEq6jm/BQGIYV" +
+            "GiIRzSbdh8EnsUVlP3Klh5bldOYS9xTYvyTvzleTo1hWPFrnLXk6lZTKvQL/nIdjowq36rtMNeo7xNyFUJBsJCjqQwl1kVqt" +
+            "myS4PfdPTlXFanE6oPu+InnH3M667decK7jfZlCluOv/KsTVNqgl0Awf0AgiYhOvAa72/71124H2DYXHTdcOl5DBD4s5NbGt" +
+            "PECzrn89az2zTTH6WFIRsV6t4dHf9w4dxkZKt9ToAUCSZ9AwO/1Ov4HJp6G7FuOrvivZo8hR8X3foTsPvbQKymFTvCUIQc1s" +
+            "+npsm+keiCGwTfaYTeJm0aZHUnAjJY3p7YO9FzpHeb8YuFXdJmHCpkkPdbVCh72YdE9Lk00Di5hBUtG0g2I+FzwEtlgn1s5N" +
+            "Ap55tuaLEN3hJuQFE+lBm6cfVQ+IRcDiQtVuupZztXNKkO5jqaVWim/5lwWRyhplBfWiI8oxVxjOx88qBFGXxqno/CSrgdnC" +
+            "spyn8v7XnS5rxPJq9WPtrECVK5UfaBl6IF9fW5FmiaI2T202/nDz5SvO7Kr+c6j7cTQDBgYbSIqDbz7zmOWj3ytzPcH+3cuS" +
+            "CciNP25e8cY+YEUhJM++64dZ8dTZfTYvVrIDU0VqQWvkX7X1oms2hL69OxNj/1klAucComXWJDejFM5mZsV/nJ2iufsx/U9M" +
+            "ZQwvjSITeLrlov8jkajEOyE9IYJBJe2eyXO/1NSkN9s+hdy20raFbXsV5Gpp4DFuPjuRK/0cQ9k2xEX7LHNQ+nZQu8Ejpvr/" +
+            "bl21BT9ThpoAUNqBTi6RyOukE6SOGzjZxuVzliFvKFK9m/0Gxt3YBryKLc1Jirhrx/0J2QWwcskfCWYpVYes9oaf4oPaTvBt" +
+            "KGGoF7dQoOPjWGNRnG2T93YSKe68BU93ERx6hFWfNDQQe3Pu33mNEq9NczIpxLIt9H86toZPsy86a+cFyjfjm7Iaio3wCQll" +
+            "H0MQP1/vFQ/2bhkhY1c0hzoAoHEYE5qk30w25fg7nJrUolDa1pYIvzCldFsnyMXaYHqbS8GepE6wTMMrBvnaTXxFbHoPHv/b" +
+            "5/yJmWaQzFQyPnRPhqji/2Qm8+mvBqHY2aDiYZKa5ZXBVHzBUsE9H4dg+pWn7EiXoUAowJsTj/9jGpsnmGn7Sxnc6H+pkLyE" +
+            "v8zrO8eKY821BtJTbP8nZLJ2JbE9fLWlXTEuw8zUAEuJwzP/f0VFy7C1lPTAYIRXJNJgdYwE6/QcIgbcVViKha8qcVZbvg==";
+
+        private const string MLKem1024PrivateKeyPem =
+            "-----BEGIN PRIVATE KEY-----\n" +
+            "MFQCAQAwCwYJYIZIAWUDBAQDBEKAQMyz/kkVwXU/m+d21kmBZVdZh+ezfm+RnTkq\n" +
+            "jI8NW9mlsyPoYzQkBDQirzHGdFxd71RBNvbI0s1aBx8QqvNYjR0=\n" +
+            "-----END PRIVATE KEY-----\n";
+
+        private const string MLKem1024MessageBase64 =
+            "VVBLTQECgMs7ZAb1jQ6l3sKIBVEViY5HJlPF8FE4N91FFYuGsARqffpvkqvmx3aAZNR6ujDt2WUU25/tDbEVAlBesl1kAfij" +
+            "25UVL3ZVy3lWIqO0Ic3PdgWuAUqs3QooWDX4sXnbY5QfJ9HO9m0MV28aJB6HE4CjSc7+ajw8+1yo8muq/DBm9DlSVvWCS/ti" +
+            "kBzzYjuhf73X2EP+6JfDgDd5QvCXTtOi4pFFqOIyCduplxM6LeSqWmShocgSDi8WdoeT9jFF0k71GZchHQLKhySo88uiqYlj" +
+            "GOeGpRV0KugHtGtHAUfF010fr/cfVyuWfpNtPXf/Eb9D3bd21gag8rXGxq+Jh72BBYzxp2ilfhVNKmBya5yS0YLnESlH/MQN" +
+            "vsP1VRUrrnjUmLF7xWPu4Px8uhPfFlClXGg1/QDCKr9wYAbjG4S5PC1TBqn4LpnV7MmxE3hOinxeCzNf+7IVq4sXFmhL8syP" +
+            "jCr4wGyoW15YkOg3q1PgG6TxdyTd3lLo2Vp7DyO1ZmZfHbzJ2ZAm26yzFAyGGmFHb00BWXRhcaoCNV8xydToy4AIGBuS5Na8" +
+            "BUSG9/zAyjApHMdYQcLwqIMZaLjp8o/gElIUDZQcXGUH7B3lzt5KfF4JV0vOwVboB24Tp9d1ArCyn5E38alEvOGlipE+aDVr" +
+            "JZ/NOxsQ5Xh7Jbv9fRqc52z8IxKQF0RZFMs5HpfI0R7RswsFZHCeyHlupuwy+Q0jSmnBhLO6y66nqGqkz4iursJK57vnkHwV" +
+            "4DCOSPDDDqQG8JnfA5mLoVRkZtB8IpYyWNyLgRFnGd+vTDo5EROhxdKAHkXBKOumihis6wH/vQWPbarUEcfHjLNjcV1r6otR" +
+            "OnKyo5ihgVEcC1hRZfPcjyhs9t6pTMcIazqXesWV/BZWrkTpOdjK3ysYmAjJKqJFyWpiTgTep11AXp4zffUHmDe0bG0T3FHA" +
+            "/+IhGVC+boDGgv78AYbdwnpnp6iKtNy793YiMkHJw9Tm1UOPNNHVgWTrJuVFygOTCthE+lZrlSM9TNeACHz30mzD4PmOilTq" +
+            "woawmhkc73OtS4le56NhhphHQo3eYG9xXTHBk5mIwFpAHX8DkUFKSKXYbX935rVDLDdU9eoTFifdzwsrVsEmDpYM/5Mn8d8B" +
+            "nHfvYOMnA/AlelaCp0cVdFLOfTWunXF12M0sfgm+5D4b1nFpyOIsQ34JosCZnLp3vxJQ9cMVrIUzC6pGQnaljdlhKG4Zx3dA" +
+            "BVt25kCnSMXzPsVkCgmR6BzuG5von0DucwVOe2YkxCIOL6zqDyfILZOWcoyHprwsx5eKzT1j+62OGkE6d1MdDsHYFF0czwS0" +
+            "7JeWZpg6puuEntFUUbiroiQf16Njm60Somo1iuyyNrksgPL6kWZRaXbibjF2yaTjjaQKRYza/lQNLWHTp/qKsIMHqQXUL7Eg" +
+            "pctsr7EsxX4k+JIn7oqxNZP/Qa5Pj88hF7ak/JJV7RjOGNiGYC7Sqwo3fZUxtSPQ6+aIj5/Y0DPGQQYj2xg1x7540glq3jtp" +
+            "BziFwG2f666DGvjtdbJWDf6CDHTIVty2lty8kJ2mPSenzIj17JD2IdoX2c3gweR/mn1tSgnDfbrFIgMp/1+KQjZ8GZPMTyKn" +
+            "8xN50MBk8OEaBcKblSgE11Hi1HbPUeLuZ0MbtyzG7/HdZhuWBrRi83jk/D2CAcXbWZKXoLmuJErDLDw6RJT1xEp/+vtwjW3a" +
+            "QuwwVltnwrLg9owiZGcA9McXXJ1P5oDHJcgJyFWOvjyO4i/vNG0qIvANFRbgaDuIzBKgTutNrtIAAauToDDBLptVU959CUBl" +
+            "VCDBBMwvJFVLwOGukDYGjzU3PjihXqnzWiWEbeNWWgVyaFRVql/wNddJHBZAVxaKkqO7znBsObMZc3SK4XoUChlrcKEf/Rzt" +
+            "7DTpTJsScKdsq+by5MNQ0oO+yGtNBu0EIbLhczlUiXdI/DFBi6co3fCABMHwJ+2MVyZW3XvkN/OUdNYAkAWU7AQcQk7mf/pr" +
+            "E5zGCuW/yTMMQnLZd+z0nfd1KoWDayRvarlVOcj2+COEYIqX3PP0216OsHS0H7FEXHlOeWp6aJK+RkCSm/vmsHWqrwYhzIJg" +
+            "u+rpiYaFx+NC2ZmGV5JbtZN6HTrH7HdwTlHGiWeOqNZWupSidf63Gc6T2AFmrA==";
+
+        [Theory]
+        [InlineData(MLKem768PrivateKeyPem, MLKem768MessageBase64)]
+        [InlineData(MLKem1024PrivateKeyPem, MLKem1024MessageBase64)]
+        public void MLKem_FixedMessage_Decrypts(string privateKeyPem, string messageBase64) => PostQuantum.PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            byte[] decrypted = PostQuantumHelper.MLKemDecrypt(Convert.FromBase64String(messageBase64), privateKeyPem, password: null);
+            Encoding.UTF8.GetString(decrypted).ShouldBe(Plaintext);
+        });
+
+        [Theory]
+        [InlineData(MLKem768MessageBase64, 0x01, 1088)]
+        [InlineData(MLKem1024MessageBase64, 0x02, 1568)]
+        public void MLKem_FixedMessage_HasTheDocumentedLayout(string messageBase64, byte parameterSet, int kemCiphertextSize)
+        {
+            byte[] message = Convert.FromBase64String(messageBase64);
+
+            message.AsSpan(0, 4).ToArray().ShouldBe(new byte[] { 0x55, 0x50, 0x4B, 0x4D }); // "UPKM"
+            message[4].ShouldBe((byte)0x01);                                                  // format version
+            message[5].ShouldBe(parameterSet);
+            message.Length.ShouldBe(6 + kemCiphertextSize + 12 + Encoding.UTF8.GetByteCount(Plaintext) + 16);
+        }
+
+        [Theory]
+        [InlineData(PostQuantumKeyAlgorithm.MLKem768, 0x01, 1088)]
+        [InlineData(PostQuantumKeyAlgorithm.MLKem1024, 0x02, 1568)]
+        public void MLKem_NewMessage_HasTheDocumentedLayout(PostQuantumKeyAlgorithm algorithm, byte parameterSet, int kemCiphertextSize) => PostQuantum.PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            var keys = PostQuantumHelper.GenerateKeyPair(algorithm, null);
+            byte[] message = PostQuantumHelper.MLKemEncrypt(new byte[] { 1, 2, 3 }, keys.PublicKeyPem);
+
+            message.AsSpan(0, 6).ToArray().ShouldBe(new byte[] { 0x55, 0x50, 0x4B, 0x4D, 0x01, parameterSet });
+            message.Length.ShouldBe(6 + kemCiphertextSize + 12 + 3 + 16);
+        });
+
+        // ────────────────────────────────────────────────────────────────────────
         // OWASP iteration constants — pinned values so an accidental edit to the
         // private constants in CryptographyHelper will fail loudly.
         // ────────────────────────────────────────────────────────────────────────

@@ -15,6 +15,13 @@
     <AssemblyVersion Condition="'$(Configuration)' == 'Debug' and '$(VersionPrefix)' != '' ">3.2.$(VersionBuild).$(VersionRevision)</AssemblyVersion>
     <!--leave empty for ci to replace with pre-release tag-->
     <SolutionDir>$(MSBuildThisFileDirectory)</SolutionDir>
+    <!-- Cryptography alone adds a net10.0 build next to the shared net8.0 one. ML-KEM and ML-DSA exist only in the
+         net10.0 build, which uses the inbox .NET 10 MLKem and MLDsa types (CNG on Windows, OpenSSL 3.5 or later on
+         Linux). Robot 26.10 jobs load lib/net10.0 whatever the project's .NET version; Robot 25.10 and older, and
+         Studio or remote debugging of a .NET 8 project, load lib/net8.0, where both algorithms fail with an error
+         that names Robot 26.10 and the project setting. -->
+    <CryptographyNet10Framework>net10.0</CryptographyNet10Framework>
+    <CryptographyFrameworks>$(PortableFramework);$(CryptographyNet10Framework)</CryptographyFrameworks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(IsTestProject)' != 'true'">
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

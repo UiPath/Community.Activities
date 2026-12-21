@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<Platform Condition=" '$(Platform)' == '' ">Any CPU</Platform>
 		<ProjectGuid>{32563B0E-C9B0-468F-85CC-04BB4802FE37}</ProjectGuid>
-		<TargetFrameworks>$(PortableFramework)</TargetFrameworks>
+		<TargetFrameworks>$(CryptographyFrameworks)</TargetFrameworks>
 		<AssemblyTitle>UiPath.Cryptography.Activities.Tests</AssemblyTitle>
 		<Product>UiPath.Cryptography.Activities.Tests</Product>
 		<Copyright>Copyright ©  2018</Copyright>

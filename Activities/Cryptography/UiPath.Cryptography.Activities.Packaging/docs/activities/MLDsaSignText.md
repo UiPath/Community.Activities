@@ -1,0 +1,48 @@
+# Sign Text with ML-DSA
+
+`UiPath.Cryptography.Activities.MLDsaSignText`
+
+Signs a text with an ML-DSA private key (FIPS 204) and returns the detached signature as Base64 text.
+
+**Package:** `UiPath.Cryptography.Activities`
+**Category:** Cryptography
+
+> **Requirements.** ML-DSA runs in production jobs on UiPath Robot 26.10 or later, whatever the project's .NET version. To run or debug the project from Studio or on a remote robot, set the project to .NET 10. Robot 25.10 and older are not supported. The operating system's crypto library must provide it: Windows with ML-DSA in its CNG crypto library (checked on Windows 11 build 26200; which other Windows versions and builds provide it is not verified here), or Linux with OpenSSL 3.5 or later. The UiPath Robot 26.10 container image ships OpenSSL 3.0.13, so it is not supported. macOS is not tested. Where a requirement is not met, the activity fails before it writes any output, with an error that names the requirement. Studio and Studio Web list this activity only in a .NET 10 project. A .NET 8 project leaves it out of the activity list, but in Studio a workflow that already uses it still opens and can be edited. Some Studio Web setups, for example ones that take packages from a tenant feed, may still list it in a .NET 8 project, where it fails at run time with an error that says to set the project to .NET 10. Studio Web needs a .NET 10 project, where the environment supports them. Studio Web cloud robots may not support ML-DSA. ML-DSA is allowed in FIPS mode. See [Post-quantum algorithms](../overview.md#post-quantum-algorithms).
+
+## Properties
+
+### Input
+
+| Name | Display Name | Kind | Type | Required | Default | Description |
+|------|-------------|------|------|----------|---------|-------------|
+| `Input` | Text | InArgument | `string` | Yes |  | The text to sign. |
+| `PrivateKeyFilePath` | Private key file path | InArgument | `string` | Yes |  | Path to your ML-DSA private key (PEM). Paired with a hidden `IResource` alternative (`PrivateKeyFile`) selectable via a designer menu action. |
+| `Passphrase` | Password | InArgument | `string` |  |  | The password of an encrypted private key file. Leave empty for an unencrypted key. |
+| `PassphraseSecureString` | Password (secure) | InArgument | `SecureString` |  |  | Secure-string variant of the password. |
+| `PlaintextEncodingString` | Text encoding | InArgument | `string` |  | UTF-8 | The code page that turns the text into the bytes that are signed. Verify with the same encoding. |
+
+### Configuration
+
+| Name | Display Name | Type | Default | Description |
+|------|-------------|------|---------|-------------|
+| `ContinueOnError` | Continue on error | `InArgument<bool>` |  | Specifies if the automation should continue when the activity throws an error. |
+
+### Output
+
+| Name | Display Name | Kind | Type | Description |
+|------|-------------|------|------|-------------|
+| `Result` | Signature | OutArgument | `string` | The detached signature, Base64. It decodes to 3 309 bytes for ML-DSA-65 and 4 627 bytes for ML-DSA-87. |
+
+## XAML Example
+
+```xml
+<ui:MLDsaSignText DisplayName="Sign Text with ML-DSA"
+                  Input="[invoiceText]"
+                  PrivateKeyFilePath="C:\keys\mldsa_private.pem"
+                  Result="[signatureBase64]" />
+```
+
+## Notes
+
+- The signature is pure ML-DSA with an empty context string, the same as `openssl pkeyutl -sign -rawin`.
+- The parameter set comes from the key file.

@@ -4,6 +4,7 @@ using System.Security;
 using System.Text;
 using Shouldly;
 using UiPath.Cryptography.Activities.API;
+using UiPath.Cryptography.Activities.Tests.PostQuantum;
 using UiPath.Cryptography.Enums;
 using Xunit;
 
@@ -825,6 +826,191 @@ namespace UiPath.Cryptography.Activities.API.Tests
             (PgpPublicKey pub, PgpPrivateKey priv) = pair;
             pub.ShouldNotBeNull();
             priv.ShouldNotBeNull();
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // Post-quantum: ML-KEM encryption, ML-DSA signatures, key generation.
+        // Each test runs the real operation where the OS supports the algorithm and
+        // otherwise asserts the "not supported" error (PostQuantumTestSupport).
+        // ═══════════════════════════════════════════════════════════════════════
+
+        [Theory]
+        [InlineData(PostQuantumKeyAlgorithm.MLKem768)]
+        [InlineData(PostQuantumKeyAlgorithm.MLKem1024)]
+        public void MLKemEncryptDecrypt_BytesAndText_RoundTrip(PostQuantumKeyAlgorithm algorithm) => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            var (publicKey, privateKey) = _service.PostQuantumGenerateKeys(algorithm);
+            byte[] plain = Encoding.UTF8.GetBytes("coded ML-KEM ✓");
+
+            _service.MLKemDecryptBytes(_service.MLKemEncryptBytes(plain, publicKey), privateKey).ShouldBe(plain);
+            _service.MLKemDecryptText(_service.MLKemEncryptText("coded ML-KEM ✓", publicKey), privateKey).ShouldBe("coded ML-KEM ✓");
+        });
+
+        [Fact]
+        public void MLKemEncryptText_InteroperatesWithTheEncryptTextActivityFormat() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            var (publicKey, privateKey) = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLKem1024, "pw");
+
+            string encrypted = _service.MLKemEncryptText("same format", publicKey, Encoding.Unicode);
+            byte[] plain = PostQuantumHelper.MLKemDecrypt(Convert.FromBase64String(encrypted), privateKey.Pem, "pw");
+
+            Encoding.Unicode.GetString(plain).ShouldBe("same format");
+        });
+
+        [Fact]
+        public void MLKemEncryptDecryptFile_RoundTrip_AndRespectsOverwrite() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            using var folder = new TempFolder();
+            var (publicKey, privateKey) = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLKem768, "pw");
+            string input = folder.WriteText("in.txt", "file content");
+            string encrypted = folder.File("out.bin");
+            string decrypted = folder.File("back.txt");
+
+            _service.MLKemEncryptFile(input, encrypted, publicKey);
+            _service.MLKemDecryptFile(encrypted, decrypted, privateKey);
+
+            File.ReadAllText(decrypted).ShouldBe("file content");
+            var ex = Should.Throw<IOException>(() => _service.MLKemEncryptFile(input, encrypted, publicKey));
+            PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_OutputFileExists);
+            _service.MLKemEncryptFile(input, encrypted, publicKey, overwrite: true);
+            File.Exists(encrypted).ShouldBeTrue();
+        });
+
+        [Fact]
+        public void MLKemDecryptBytes_WrongKey_FailsWithDecryptionFailed() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            var recipient = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLKem768);
+            var other = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLKem768);
+            byte[] encrypted = _service.MLKemEncryptBytes(new byte[] { 1, 2, 3 }, recipient.PublicKey);
+
+            var ex = Should.Throw<System.Security.Cryptography.CryptographicException>(() => _service.MLKemDecryptBytes(encrypted, other.PrivateKey));
+
+            PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_DecryptionFailed);
+        });
+
+        [Fact]
+        public void MLKemDecryptText_NotBase64_FailsWithInvalidMessage() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            var keys = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLKem768);
+
+            var ex = Should.Throw<System.Security.Cryptography.CryptographicException>(() => _service.MLKemDecryptText("%%%", keys.PrivateKey));
+
+            PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_InvalidMessage);
+        });
+
+        [Theory]
+        [InlineData(PostQuantumKeyAlgorithm.MLDsa65)]
+        [InlineData(PostQuantumKeyAlgorithm.MLDsa87)]
+        public void MLDsaSignVerify_BytesAndText_RoundTrip_AndDetectTampering(PostQuantumKeyAlgorithm algorithm) => PostQuantumTestSupport.RunWithMLDsa(() =>
+        {
+            var (publicKey, privateKey) = _service.PostQuantumGenerateKeys(algorithm);
+            byte[] data = Encoding.UTF8.GetBytes("invoice 42");
+
+            byte[] signature = _service.MLDsaSignBytes(data, privateKey);
+            _service.MLDsaVerifyBytes(data, signature, publicKey).ShouldBeTrue();
+            _service.MLDsaVerifyBytes(Encoding.UTF8.GetBytes("invoice 43"), signature, publicKey).ShouldBeFalse();
+
+            string textSignature = _service.MLDsaSignText("invoice 42", privateKey);
+            _service.MLDsaVerifyText("invoice 42", textSignature, publicKey).ShouldBeTrue();
+            _service.MLDsaVerifyText("invoice 43", textSignature, publicKey).ShouldBeFalse();
+            _service.MLDsaVerifyText("invoice 42", "not base64!", publicKey).ShouldBeFalse();
+        });
+
+        [Fact]
+        public void MLDsaSignVerifyFile_RoundTrip() => PostQuantumTestSupport.RunWithMLDsa(() =>
+        {
+            using var folder = new TempFolder();
+            var (publicKey, privateKey) = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLDsa87, "pw");
+            string input = folder.WriteText("doc.txt", "document");
+            string signature = folder.File("doc.sig");
+
+            _service.MLDsaSignFile(input, signature, privateKey);
+
+            _service.MLDsaVerifyFile(input, signature, publicKey).ShouldBeTrue();
+            File.WriteAllText(input, "Document");
+            _service.MLDsaVerifyFile(input, signature, publicKey).ShouldBeFalse();
+        });
+
+        [Fact]
+        public void PostQuantumKeys_SaveAndLoadFromFile_RoundTrip() => PostQuantumTestSupport.RunWithMLDsa(() =>
+        {
+            using var folder = new TempFolder();
+            var (publicKey, privateKey) = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLDsa65, "pw");
+            publicKey.Save(folder.File("pub.pem"));
+            privateKey.Save(folder.File("priv.pem"));
+
+            var loadedPublic = PostQuantumPublicKey.FromFilePath(folder.File("pub.pem"));
+            using var loadedPrivate = PostQuantumPrivateKey.FromFilePath(folder.File("priv.pem"), ToSecureString("pw"));
+
+            loadedPrivate.Pem.ShouldStartWith("-----BEGIN ENCRYPTED PRIVATE KEY-----");
+            _service.MLDsaVerifyText("x", _service.MLDsaSignText("x", loadedPrivate), loadedPublic).ShouldBeTrue();
+            Should.Throw<IOException>(() => publicKey.Save(folder.File("pub.pem")));
+        });
+
+        [Fact]
+        public void PostQuantumGenerateKeys_DefaultsToMLKem1024() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            var keys = _service.PostQuantumGenerateKeys();
+            byte[] message = _service.MLKemEncryptBytes(new byte[] { 1 }, keys.PublicKey);
+
+            message[5].ShouldBe((byte)0x02); // parameter set byte: ML-KEM-1024
+        });
+
+        [Fact]
+        public void PostQuantumKeys_MissingValues_FailWithMissingValue()
+        {
+            PostQuantumTestSupport.AssertErrorCode(Should.Throw<ArgumentException>(() => PostQuantumPublicKey.FromPem(" ")), ErrorCodes.PostQuantum_Sys_MissingValue);
+            PostQuantumTestSupport.AssertErrorCode(Should.Throw<ArgumentException>(() => PostQuantumPrivateKey.FromPem(null)), ErrorCodes.PostQuantum_Sys_MissingValue);
+            PostQuantumTestSupport.AssertErrorCode(
+                Should.Throw<FileNotFoundException>(() => PostQuantumPublicKey.FromFilePath(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")))),
+                ErrorCodes.PostQuantum_Sys_FileNotFound);
+        }
+
+        [Fact]
+        public void MLKemEncryptFile_OutputOverInput_FailsAndKeepsTheInput() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            using var folder = new TempFolder();
+            var keys = _service.PostQuantumGenerateKeys(PostQuantumKeyAlgorithm.MLKem768);
+            string input = folder.WriteText("in.txt", "keep me");
+
+            var ex = Should.Throw<ArgumentException>(() => _service.MLKemEncryptFile(input, input, keys.PublicKey, overwrite: true));
+
+            PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_SameFilePath);
+            File.ReadAllText(input).ShouldBe("keep me");
+        });
+
+        [Fact]
+        public void PostQuantumMethods_Unsupported_ReportNotSupportedBeforeReadingFiles()
+        {
+            string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            var publicKey = PostQuantumPublicKey.FromPem("-----BEGIN PUBLIC KEY-----\nAA==\n-----END PUBLIC KEY-----");
+            using var privateKey = PostQuantumPrivateKey.FromPem("-----BEGIN PRIVATE KEY-----\nAA==\n-----END PRIVATE KEY-----");
+
+            using (UiPath.Cryptography.PostQuantum.PostQuantumSupport.OverrideForTests(mlKem: false, mlDsa: false))
+            {
+                foreach (Action call in new Action[]
+                {
+                    () => _service.MLKemEncryptFile(missing, missing + ".out", publicKey),
+                    () => _service.MLKemDecryptFile(missing, missing + ".out", privateKey),
+                    () => _service.MLKemDecryptText("not base64", privateKey),
+                    () => _service.MLDsaSignFile(missing, missing + ".sig", privateKey),
+                    () => _service.MLDsaVerifyFile(missing, missing + ".sig", publicKey),
+                    () => _service.MLDsaVerifyText("x", "not base64", publicKey),
+                    () => _service.PostQuantumGenerateKeys(),
+                })
+                {
+                    var ex = Should.Throw<PlatformNotSupportedException>(call);
+                    PostQuantumTestSupport.AssertErrorCode(ex, PostQuantumTestSupport.NotAvailableCode);
+                }
+            }
+        }
+
+        [Fact]
+        public void SymmetricEncryptBytes_WithMLKem_IsRefused()
+        {
+            var options = SymmetricEncryptOptions.Classic(PasswordKey.FromPassword("pw", Encoding.UTF8));
+
+            Should.Throw<InvalidOperationException>(() => _service.EncryptBytes(new byte[] { 1 }, EncryptionAlgorithm.MLKem, options));
         }
 
         // ═══════════════════════════════════════════════════════════════════════

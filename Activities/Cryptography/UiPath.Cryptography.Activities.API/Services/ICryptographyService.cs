@@ -53,6 +53,21 @@ namespace UiPath.Cryptography.Activities.API
     /// signature verification — separate <c>bool sign</c> / <c>bool verifySignature</c> flags are
     /// not used.
     /// </para>
+    /// <para><b>Post-quantum (ML-KEM and ML-DSA)</b></para>
+    /// <para>
+    /// The <c>MLKem...</c> methods encrypt for the holder of an ML-KEM private key (FIPS 203): ML-KEM agrees a
+    /// fresh key, HKDF-SHA256 derives an AES-256-GCM key from it, and the output uses a versioned UiPath format
+    /// (the same as Encrypt Text and Encrypt File with Algorithm = ML-KEM). The <c>MLDsa...</c> methods make and
+    /// check detached ML-DSA signatures (FIPS 204). Keys are PEM text, held by <see cref="PostQuantumPublicKey"/>
+    /// and <see cref="PostQuantumPrivateKey"/>; create them with
+    /// <see cref="PostQuantumGenerateKeys(PostQuantumKeyAlgorithm, string)"/>. These methods run in the operating
+    /// system's crypto library through the inbox .NET 10 types, so they work in the package's .NET 10 build only:
+    /// production jobs on UiPath Robot 26.10 or later, and projects set to .NET 10 when run from Studio or on a remote
+    /// robot. Otherwise they throw <see cref="System.PlatformNotSupportedException"/> (error code
+    /// Cryptography.PostQuantum.Sys.RequiresNet10), and on an operating system whose crypto library lacks the
+    /// algorithm (Windows without it in CNG, Linux before OpenSSL 3.5) they throw it with error code
+    /// Cryptography.PostQuantum.Sys.AlgorithmNotSupported.
+    /// </para>
     /// </remarks>
     public interface ICryptographyService
     {
@@ -290,5 +305,71 @@ namespace UiPath.Cryptography.Activities.API
         /// malformed or not an OpenPGP key.
         /// </summary>
         bool PgpVerifyPublicKey(PgpPublicKey key);
+
+        // ── Post-quantum: ML-KEM encryption ───────────────────────────────────
+
+        /// <summary>
+        /// Encrypts <paramref name="input"/> for the holder of the private key that matches
+        /// <paramref name="recipient"/> (an ML-KEM-768 or ML-KEM-1024 public key).
+        /// </summary>
+        byte[] MLKemEncryptBytes(byte[] input, PostQuantumPublicKey recipient);
+
+        /// <summary>
+        /// Encrypts a string (transcoded with <paramref name="encoding"/>, UTF-8 by default) and returns the
+        /// ciphertext as Base64.
+        /// </summary>
+        string MLKemEncryptText(string input, PostQuantumPublicKey recipient, Encoding encoding = null);
+
+        /// <summary>Encrypts the file at <paramref name="inputPath"/> into <paramref name="outputPath"/>.</summary>
+        void MLKemEncryptFile(string inputPath, string outputPath, PostQuantumPublicKey recipient, bool overwrite = false);
+
+        /// <summary>
+        /// Decrypts ciphertext from <see cref="MLKemEncryptBytes"/>. Throws a
+        /// <see cref="System.Security.Cryptography.CryptographicException"/> when the input is not an ML-KEM
+        /// message, uses an unknown format version, or does not decrypt with <paramref name="recipient"/>
+        /// (wrong key or changed message).
+        /// </summary>
+        byte[] MLKemDecryptBytes(byte[] input, PostQuantumPrivateKey recipient);
+
+        /// <summary>Decrypts Base64 ciphertext from <see cref="MLKemEncryptText"/>.</summary>
+        string MLKemDecryptText(string input, PostQuantumPrivateKey recipient, Encoding encoding = null);
+
+        /// <summary>Decrypts the file at <paramref name="inputPath"/> into <paramref name="outputPath"/>.</summary>
+        void MLKemDecryptFile(string inputPath, string outputPath, PostQuantumPrivateKey recipient, bool overwrite = false);
+
+        // ── Post-quantum: ML-DSA signatures ───────────────────────────────────
+
+        /// <summary>Returns the detached ML-DSA signature of <paramref name="input"/>.</summary>
+        byte[] MLDsaSignBytes(byte[] input, PostQuantumPrivateKey signer);
+
+        /// <summary>
+        /// Signs a string (transcoded with <paramref name="encoding"/>, UTF-8 by default) and returns the detached
+        /// signature as Base64.
+        /// </summary>
+        string MLDsaSignText(string input, PostQuantumPrivateKey signer, Encoding encoding = null);
+
+        /// <summary>Signs the file at <paramref name="inputPath"/> and writes the raw signature bytes to <paramref name="signaturePath"/>.</summary>
+        void MLDsaSignFile(string inputPath, string signaturePath, PostQuantumPrivateKey signer, bool overwrite = false);
+
+        /// <summary>Returns <c>true</c> when <paramref name="signature"/> is a valid ML-DSA signature of <paramref name="input"/>.</summary>
+        bool MLDsaVerifyBytes(byte[] input, byte[] signature, PostQuantumPublicKey verifier);
+
+        /// <summary>
+        /// Returns <c>true</c> when the Base64 <paramref name="signature"/> is a valid ML-DSA signature of
+        /// <paramref name="input"/>. A signature that is not Base64 is not valid.
+        /// </summary>
+        bool MLDsaVerifyText(string input, string signature, PostQuantumPublicKey verifier, Encoding encoding = null);
+
+        /// <summary>Returns <c>true</c> when the signature file is a valid ML-DSA signature of the input file.</summary>
+        bool MLDsaVerifyFile(string inputPath, string signaturePath, PostQuantumPublicKey verifier);
+
+        // ── Post-quantum: key generation ──────────────────────────────────────
+
+        /// <summary>
+        /// Generates an ML-KEM (encryption) or ML-DSA (signing) key pair in memory. The private key PEM is
+        /// encrypted with <paramref name="password"/> unless it is null or empty; the password is bound to the
+        /// returned <see cref="PostQuantumPrivateKey"/>.
+        /// </summary>
+        PostQuantumKeyPair PostQuantumGenerateKeys(PostQuantumKeyAlgorithm algorithm = PostQuantumKeyAlgorithm.MLKem1024, string password = null);
     }
 }

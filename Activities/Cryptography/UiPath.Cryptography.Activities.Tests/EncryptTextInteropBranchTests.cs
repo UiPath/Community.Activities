@@ -155,41 +155,42 @@ namespace UiPath.Cryptography.Activities.Tests
 
         // Padding failure on a non-AEAD algorithm — message must mention the "different tool"
         // hint so the user knows to check their producer.
+        //
+        // AES-CBC has no authentication tag, so a wrong key is caught only by the PKCS#7
+        // padding check on the last block. That check passes by chance for about 1 salt in
+        // 256, and the decryption then returns garbage instead of throwing. Encrypting inside
+        // the test would pick a fresh random salt on every run, so the test uses one captured
+        // Classic ciphertext of Plaintext under Password whose decryption with WrongPassword
+        // is known to fail the padding check. Classic is a frozen wire format, and the test
+        // first checks that this ciphertext still decrypts with Password.
+        private const string WrongPassword = "wrong-password-totally-different";
+        private const string ClassicAesCipherFailingPaddingUnderWrongPassword =
+            "2MpNWmxF9BEMAnGlshxp/7JHNQy4mNwzC4ht4RSLxRC8W8dZK2n+B7uNJ0h0LPfDElrcVqUfSHWhR75cGN6yLpIaXrFtp8Pq";
+
         [Fact]
         public void DecryptText_Classic_WrongPassword_NonAead_HintsAtDifferentTool()
         {
-            // Encrypt with one password, decrypt with another. The derived key is wrong,
-            // so PKCS#7 padding fails on the final block ~255/256 of the time and the
-            // CryptographicException is wrapped with the "different tool" hint.
-            string goodCipher = RunSymmetric(
-                new EncryptText
-                {
-                    Algorithm = EncryptionAlgorithm.AES,
-                    Format = SymmetricWireFormat.Classic,
-                    KeyFormat = KeyBytesFormat.Encoded,
-                    KeyInputModeSwitch = KeyInputMode.Key,
-                    Encoding = MakeEncodingArg(Encoding.UTF8),
-                    KeyEncodingString = null,
-                },
-                input: Plaintext,
-                key: Password);
+            // The captured ciphertext is genuine: the right password recovers the plaintext.
+            RunSymmetric(NewClassicAesDecrypt(), input: ClassicAesCipherFailingPaddingUnderWrongPassword, key: Password)
+                .ShouldBe(Plaintext);
 
+            // The wrong password derives a wrong key, PKCS#7 padding fails, and the
+            // CryptographicException is wrapped with the "different tool" hint.
             InvalidOperationException ex = Should.Throw<InvalidOperationException>(() =>
-                RunSymmetric(
-                    new DecryptText
-                    {
-                        Algorithm = EncryptionAlgorithm.AES,
-                        Format = SymmetricWireFormat.Classic,
-                        KeyFormat = KeyBytesFormat.Encoded,
-                        KeyInputModeSwitch = KeyInputMode.Key,
-                        Encoding = MakeEncodingArg(Encoding.UTF8),
-                        KeyEncodingString = null,
-                    },
-                    input: goodCipher,
-                    key: "wrong-password-totally-different"));
+                RunSymmetric(NewClassicAesDecrypt(), input: ClassicAesCipherFailingPaddingUnderWrongPassword, key: WrongPassword));
 
             ex.InnerException.ShouldBeOfType<CryptographicException>();
             ex.InnerException.Message.ShouldContain("different tool", Case.Insensitive);
+
+            static DecryptText NewClassicAesDecrypt() => new DecryptText
+            {
+                Algorithm = EncryptionAlgorithm.AES,
+                Format = SymmetricWireFormat.Classic,
+                KeyFormat = KeyBytesFormat.Encoded,
+                KeyInputModeSwitch = KeyInputMode.Key,
+                Encoding = MakeEncodingArg(Encoding.UTF8),
+                KeyEncodingString = null,
+            };
         }
 
         // Input shorter than the wire-format minimum → "UiPath wire format" mention so

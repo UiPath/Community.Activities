@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="Current">
 
   <PropertyGroup>
-    <TargetFrameworks>$(PortableFramework)</TargetFrameworks>
+    <TargetFrameworks>$(CryptographyFrameworks)</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <OutputPath>..\..\Output\Activities\Cryptography\</OutputPath>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>

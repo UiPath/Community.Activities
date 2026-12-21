@@ -8,6 +8,7 @@ using System.Security;
 using System.Security.Cryptography;
 using System.Text;
 using UiPath.Cryptography.Activities.Helpers;
+using UiPath.Cryptography.Activities.PostQuantum;
 using UiPath.Cryptography.Activities.Properties;
 using UiPath.Cryptography.Enums;
 using UiPath.Platform.ResourceHandling;
@@ -181,9 +182,12 @@ namespace UiPath.Cryptography.Activities
                 if (string.IsNullOrWhiteSpace(input))
                     throw new ArgumentNullException(Resources.InputStringDisplayName);
 
-                result = Algorithm == EncryptionAlgorithm.PGP
-                    ? ExecutePgpDecrypt(context, input)
-                    : ExecuteSymmetricDecrypt(context, input);
+                result = Algorithm switch
+                {
+                    EncryptionAlgorithm.PGP => ExecutePgpDecrypt(context, input),
+                    EncryptionAlgorithm.MLKem => ExecuteMLKemDecrypt(context, input),
+                    _ => ExecuteSymmetricDecrypt(context, input),
+                };
 
 #if ENABLE_DEFAULT_TELEMETRY
                 telemetryOperation.Send();
@@ -229,6 +233,28 @@ namespace UiPath.Cryptography.Activities
                 privateKeyFilePath, passphraseString, publicKeyFilePath, VerifySignature,
                 (privStream, pass, pubStream) =>
                     CryptographyHelper.PgpDecryptText(input, privStream, pass, pubStream, VerifySignature));
+        }
+
+        private string ExecuteMLKemDecrypt(CodeActivityContext context, string input)
+        {
+            PostQuantumHelper.EnsureMLKemSupported();
+
+            byte[] message;
+            try
+            {
+                message = Convert.FromBase64String(input);
+            }
+            catch (FormatException ex)
+            {
+                throw PostQuantumExceptionFactory.CreateInvalidMessageError(ex);
+            }
+
+            var privateKeyPem = PostQuantumFileHelper.ReadKeyPem(
+                PrivateKeyFilePath.Get(context), PrivateKeyFile?.Get(context), Resources.Activity_DecryptText_Property_PrivateKeyFilePath_Name);
+            var password = PostQuantumFileHelper.ResolveOptionalPassword(Passphrase.Get(context), PassphraseSecureString.Get(context));
+            var plaintextEncoding = EncodingHelpers.KeyEncodingOrString(PlaintextEncoding.Get(context), PlaintextEncodingString.Get(context)) ?? System.Text.Encoding.UTF8;
+
+            return plaintextEncoding.GetString(PostQuantumHelper.MLKemDecrypt(message, privateKeyPem, password));
         }
 
         private string ExecuteSymmetricDecrypt(CodeActivityContext context, string input)

@@ -2,6 +2,7 @@ using System.Activities;
 using System.Activities.DesignViewModels;
 using System.Activities.ViewModels;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using System.Security;
 using UiPath.Cryptography.Activities.Helpers;
@@ -22,6 +23,7 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
     public abstract class DecryptCryptoViewModelBase : DesignPropertiesViewModel
     {
         private readonly DataSource<string> _encodingDataSource;
+        private DataSource<EncryptionAlgorithm> _algorithmDataSource;
         private readonly PairedInputToggle<string, SecureString> _keyToggle;
         private readonly PairedInputToggle<string, SecureString> _passphraseToggle;
         private readonly PairedInputToggle<string, IResource> _publicKeyFileToggle;
@@ -36,7 +38,7 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
                 Resources.MenuAction_UseKey,
                 Resources.MenuAction_UseSecureKey)
             {
-                SwitchGuard = () => Algorithm.Value == EncryptionAlgorithm.PGP,
+                SwitchGuard = () => UsesKeyFiles,
                 AfterSwitch = ApplyKeyInputVisibility,
             };
 
@@ -66,6 +68,11 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
         }
 
         public DesignProperty<EncryptionAlgorithm> Algorithm { get; set; } = new DesignProperty<EncryptionAlgorithm>();
+
+        /// <summary>
+        /// True for the public key algorithms (PGP and ML-KEM), which read key files instead of the Key input.
+        /// </summary>
+        private bool UsesKeyFiles => Algorithm.Value == EncryptionAlgorithm.PGP || Algorithm.Value == EncryptionAlgorithm.MLKem;
         public DesignInArgument<string> Key { get; set; } = new DesignInArgument<string>();
         public DesignInArgument<SecureString> KeySecureString { get; set; } = new DesignInArgument<SecureString>();
         public DesignInArgument<string> KeyEncodingString { get; set; } = new() { Name = nameof(KeyEncodingString) };
@@ -93,17 +100,8 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
             Algorithm.IsRequired = true;
             Algorithm.OrderIndex = orderIndex++;
             Algorithm.Category = Resources.Input;
-            Algorithm.DataSource = DataSourceHelper.ForEnum(
-                // Usable (alphabetical):
-                EncryptionAlgorithm.AESGCM,
-                EncryptionAlgorithm.ChaCha20Poly1305,
-                EncryptionAlgorithm.PGP,
-                // Deprecated (alphabetical):
-                EncryptionAlgorithm.AES,
-                EncryptionAlgorithm.DES,
-                EncryptionAlgorithm.RC2,
-                EncryptionAlgorithm.Rijndael,
-                EncryptionAlgorithm.TripleDES);
+            _algorithmDataSource = DataSourceHelper.ForEnum(EncryptionAlgorithmChoices.For(Algorithm.Value));
+            Algorithm.DataSource = _algorithmDataSource;
             Algorithm.Widget = new DefaultWidget { Type = ViewModelWidgetType.Dropdown };
 
             Key.IsPrincipal = true;
@@ -269,11 +267,11 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
         private void ApplyKeyInputVisibility()
         {
             bool useSecure = _keyToggle.UseSecondary;
-            bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
-            Key.IsVisible = !isPgp && !useSecure;
-            Key.IsRequired = !isPgp && !useSecure;
-            KeySecureString.IsVisible = !isPgp && useSecure;
-            KeySecureString.IsRequired = !isPgp && useSecure;
+            bool usesKeyFiles = UsesKeyFiles;
+            Key.IsVisible = !usesKeyFiles && !useSecure;
+            Key.IsRequired = !usesKeyFiles && !useSecure;
+            KeySecureString.IsVisible = !usesKeyFiles && useSecure;
+            KeySecureString.IsRequired = !usesKeyFiles && useSecure;
         }
 
         private void ApplyPublicKeyVisibility()
@@ -291,26 +289,29 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
 
         private void ApplyPrivateKeyVisibility()
         {
-            // The private key is required to decrypt whenever Algorithm == PGP.
-            bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
+            // The private key is required to decrypt whenever Algorithm is PGP or ML-KEM.
+            bool active = UsesKeyFiles;
             bool useResource = _privateKeyFileToggle.UseSecondary;
-            PrivateKeyFilePath.IsVisible = isPgp && !useResource;
-            PrivateKeyFilePath.IsRequired = isPgp && !useResource;
-            PrivateKeyFile.IsVisible = isPgp && useResource;
-            PrivateKeyFile.IsRequired = isPgp && useResource;
-            PrivateKeyFilePath.IsPrincipal = isPgp;
-            PrivateKeyFile.IsPrincipal = isPgp;
+            PrivateKeyFilePath.IsVisible = active && !useResource;
+            PrivateKeyFilePath.IsRequired = active && !useResource;
+            PrivateKeyFile.IsVisible = active && useResource;
+            PrivateKeyFile.IsRequired = active && useResource;
+            PrivateKeyFilePath.IsPrincipal = active;
+            PrivateKeyFile.IsPrincipal = active;
         }
 
         private void ApplyPassphraseVisibility()
         {
-            bool active = Algorithm.Value == EncryptionAlgorithm.PGP;
+            // PGP private keys always have a passphrase; an ML-KEM private key has a password only when it was
+            // saved with one, so the field shows for ML-KEM but is optional.
+            bool active = UsesKeyFiles;
+            bool required = Algorithm.Value == EncryptionAlgorithm.PGP;
             bool useSecure = _passphraseToggle.UseSecondary;
             Passphrase.IsVisible = active && !useSecure;
-            Passphrase.IsRequired = active && !useSecure;
+            Passphrase.IsRequired = required && !useSecure;
             Passphrase.IsPrincipal = active;
             PassphraseSecureString.IsVisible = active && useSecure;
-            PassphraseSecureString.IsRequired = active && useSecure;
+            PassphraseSecureString.IsRequired = required && useSecure;
             PassphraseSecureString.IsPrincipal = active;
         }
 
@@ -330,10 +331,26 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
             RegisterDependency(Format, nameof(Format.Value), nameof(Format));
         }
 
-        private void AlgorithmChanged_Action()
+        /// <summary>
+        /// A loaded workflow's value is applied before InitializeModel builds the list, so the list already holds it.
+        /// RefreshAsync (undo, an edit made elsewhere) can apply ML-KEM later in the net8.0 build, which leaves it out
+        /// of the list. Then add it back, so the selection shows and can be changed. A new data source is assigned
+        /// because the designer is notified of a change to the property, not of a change inside its data source.
+        /// </summary>
+        private void KeepCurrentAlgorithmListed()
         {
+            if (_algorithmDataSource != null && !_algorithmDataSource.Data.Contains(Algorithm.Value))
+            {
+                _algorithmDataSource = DataSourceHelper.ForEnum(EncryptionAlgorithmChoices.For(Algorithm.Value));
+                Algorithm.DataSource = _algorithmDataSource;
+            }
+        }
+
+        internal void AlgorithmChanged_Action()
+        {
+            KeepCurrentAlgorithmListed();
             bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
-            KeyEncodingString.IsVisible = !isPgp;
+            KeyEncodingString.IsVisible = !UsesKeyFiles;
 
             ApplyKeyInputVisibility();
             ApplyPrivateKeyVisibility();
@@ -394,15 +411,15 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
 
         private void ApplyInteropVisibility()
         {
-            bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
+            bool usesKeyFiles = UsesKeyFiles;
             bool isRaw = Format.Value == SymmetricWireFormat.Raw;
             bool isOwasp2026OrOpenSsl = Format.Value == SymmetricWireFormat.Owasp2026 || Format.Value == SymmetricWireFormat.OpenSslEnc;
             bool isOpenSslAes = Format.Value == SymmetricWireFormat.OpenSslEnc && Algorithm.Value == EncryptionAlgorithm.AES;
 
-            Format.IsVisible = !isPgp;
-            KeyFormat.IsVisible = !isPgp && isRaw;
-            KdfIterations.IsVisible = !isPgp && isOwasp2026OrOpenSsl;
-            AesKeySize.IsVisible = !isPgp && isOpenSslAes;
+            Format.IsVisible = !usesKeyFiles;
+            KeyFormat.IsVisible = !usesKeyFiles && isRaw;
+            KdfIterations.IsVisible = !usesKeyFiles && isOwasp2026OrOpenSsl;
+            AesKeySize.IsVisible = !usesKeyFiles && isOpenSslAes;
 
             // Surface the underlying KDF in the visible label so the iteration count's effect is unambiguous.
             if (KdfIterations.IsVisible)

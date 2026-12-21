@@ -1904,5 +1904,491 @@ namespace UiPath.Cryptography.Properties {
                 return ResourceManager.GetString("Validation_KdfIterations_BelowMinimum", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-KEM - Post-quantum public key encryption.
+        /// </summary>
+        internal static string MLKem {
+            get {
+                return ResourceManager.GetString("MLKem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-KEM-768 (encryption).
+        /// </summary>
+        internal static string PostQuantumKeyAlgorithm_MLKem768 {
+            get {
+                return ResourceManager.GetString("PostQuantumKeyAlgorithm_MLKem768", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-KEM-1024 (encryption).
+        /// </summary>
+        internal static string PostQuantumKeyAlgorithm_MLKem1024 {
+            get {
+                return ResourceManager.GetString("PostQuantumKeyAlgorithm_MLKem1024", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-DSA-65 (signing).
+        /// </summary>
+        internal static string PostQuantumKeyAlgorithm_MLDsa65 {
+            get {
+                return ResourceManager.GetString("PostQuantumKeyAlgorithm_MLDsa65", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-DSA-87 (signing).
+        /// </summary>
+        internal static string PostQuantumKeyAlgorithm_MLDsa87 {
+            get {
+                return ResourceManager.GetString("PostQuantumKeyAlgorithm_MLDsa87", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is not supported by the operating system on this machine. {1}.
+        /// </summary>
+        internal static string PostQuantum_AlgorithmNotSupported {
+            get {
+                return ResourceManager.GetString("PostQuantum_AlgorithmNotSupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The input is not an ML-KEM encrypted message, or it is incomplete..
+        /// </summary>
+        internal static string PostQuantum_InvalidMessage {
+            get {
+                return ResourceManager.GetString("PostQuantum_InvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The ML-KEM message uses format version {0}, which this version of the Cryptography activities cannot read. Update the Cryptography activities package..
+        /// </summary>
+        internal static string PostQuantum_UnsupportedFormatVersion {
+            get {
+                return ResourceManager.GetString("PostQuantum_UnsupportedFormatVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The message was encrypted for an {0} key, but the private key is {1}. Use the private key that matches the public key the message was encrypted for..
+        /// </summary>
+        internal static string PostQuantum_ParameterSetMismatch {
+            get {
+                return ResourceManager.GetString("PostQuantum_ParameterSetMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The message cannot be decrypted. Either the private key does not match the public key the message was encrypted for, or the message was changed after encryption..
+        /// </summary>
+        internal static string PostQuantum_DecryptionFailed {
+            get {
+                return ResourceManager.GetString("PostQuantum_DecryptionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The key is not a valid {0} in PEM format..
+        /// </summary>
+        internal static string PostQuantum_InvalidKey {
+            get {
+                return ResourceManager.GetString("PostQuantum_InvalidKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key is protected by a password. Provide the password..
+        /// </summary>
+        internal static string PostQuantum_KeyPasswordRequired {
+            get {
+                return ResourceManager.GetString("PostQuantum_KeyPasswordRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key cannot be decrypted. Check the password, and check that the file holds the right type of key..
+        /// </summary>
+        internal static string PostQuantum_KeyPasswordInvalid {
+            get {
+                return ResourceManager.GetString("PostQuantum_KeyPasswordInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} must have a value..
+        /// </summary>
+        internal static string PostQuantum_MissingValue {
+            get {
+                return ResourceManager.GetString("PostQuantum_MissingValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: the file '{1}' does not exist..
+        /// </summary>
+        internal static string PostQuantum_FileNotFound {
+            get {
+                return ResourceManager.GetString("PostQuantum_FileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file '{0}' already exists. Turn on Overwrite to replace it, or choose another path..
+        /// </summary>
+        internal static string PostQuantum_OutputFileExists {
+            get {
+                return ResourceManager.GetString("PostQuantum_OutputFileExists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to '{0}' is not a post-quantum key algorithm. Choose ML-KEM-768, ML-KEM-1024, ML-DSA-65 or ML-DSA-87..
+        /// </summary>
+        internal static string PostQuantum_UnknownKeyAlgorithm {
+            get {
+                return ResourceManager.GetString("PostQuantum_UnknownKeyAlgorithm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Post-Quantum Algorithm Not Supported.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_AlgorithmNotSupported {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_AlgorithmNotSupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The operating system of the robot does not provide the post-quantum algorithm. Run the workflow on a robot with an operating system that supports it..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_AlgorithmNotSupported {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_AlgorithmNotSupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not an ML-KEM Message.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_InvalidMessage {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_InvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The input was not produced by ML-KEM encryption, or part of it is missing. Check that you pass the complete output of Encrypt with ML-KEM..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_InvalidMessage {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_InvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown ML-KEM Format Version.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_UnsupportedFormatVersion {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_UnsupportedFormatVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The message was produced by a newer version of the Cryptography activities. Update the package on this robot..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_UnsupportedFormatVersion {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_UnsupportedFormatVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-KEM Key Size Mismatch.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_ParameterSetMismatch {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_ParameterSetMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key has a different ML-KEM parameter set than the public key the message was encrypted for. Use the matching private key..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_ParameterSetMismatch {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_ParameterSetMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-KEM Decryption Failed.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_DecryptionFailed {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_DecryptionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key does not match the recipient key of the message, or the message was changed. Check the key file and the input..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_DecryptionFailed {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_DecryptionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Post-Quantum Key.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_InvalidKey {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_InvalidKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The key file is not a PEM key of the expected type. Use the public or private key file created by Generate Post-Quantum Key Pair or a compatible tool..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_InvalidKey {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_InvalidKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private Key Password Required.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_KeyPasswordRequired {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_KeyPasswordRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key is encrypted. Provide the password it was created with..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_KeyPasswordRequired {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_KeyPasswordRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private Key Cannot Be Decrypted.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_KeyPasswordInvalid {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_KeyPasswordInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The password does not open the private key, or the file holds another type of key. Check the password and the key file..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_KeyPasswordInvalid {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_KeyPasswordInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Required Value Missing.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_MissingValue {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_MissingValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A property that the selected operation needs has no value. Set the property named in the message..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_MissingValue {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_MissingValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File Not Found.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_FileNotFound {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_FileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file in the message does not exist. Check the path..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_FileNotFound {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_FileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Output File Already Exists.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_OutputFileExists {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_OutputFileExists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The output file already exists and Overwrite is off. Turn on Overwrite or choose another path..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_OutputFileExists {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_OutputFileExists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &apos;{0}&apos; is a folder or a read-only file, so the key files were not written. Choose another path, or make the file writable..
+        /// </summary>
+        internal static string PostQuantum_OutputNotWritable {
+            get {
+                return ResourceManager.GetString("PostQuantum_OutputNotWritable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Output Path Not Writable.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_OutputNotWritable {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_OutputNotWritable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An output path names a folder or a read-only file. Nothing was written. Choose another path, or make the file writable..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_OutputNotWritable {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_OutputNotWritable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown Post-Quantum Key Algorithm.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_UnknownKeyAlgorithm {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_UnknownKeyAlgorithm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The key algorithm is not one of ML-KEM-768, ML-KEM-1024, ML-DSA-65 or ML-DSA-87. Choose one of these..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_UnknownKeyAlgorithm {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_UnknownKeyAlgorithm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and {1} point at the same file. Choose different files, so that one is not overwritten by the other..
+        /// </summary>
+        internal static string PostQuantum_SameFilePath {
+            get {
+                return ResourceManager.GetString("PostQuantum_SameFilePath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Same File Used Twice.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_SameFilePath {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_SameFilePath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Two file paths of the activity name the same file, so writing one would overwrite the other. Choose different paths..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_SameFilePath {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_SameFilePath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} needs UiPath Robot 26.10 or later. This process runs .NET {1} and loaded the Cryptography activities build without post-quantum algorithms. To run or debug the project from Studio or on a remote robot, set the project to .NET 10..
+        /// </summary>
+        internal static string PostQuantum_RequiresNet10 {
+            get {
+                return ResourceManager.GetString("PostQuantum_RequiresNet10", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to On Windows it needs a Windows version whose CNG crypto library provides ML-KEM and ML-DSA..
+        /// </summary>
+        internal static string PostQuantum_Requirement_Windows {
+            get {
+                return ResourceManager.GetString("PostQuantum_Requirement_Windows", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to On Linux it needs OpenSSL 3.5 or later, and this machine has {0}..
+        /// </summary>
+        internal static string PostQuantum_Requirement_Linux {
+            get {
+                return ResourceManager.GetString("PostQuantum_Requirement_Linux", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to It is supported on Windows with ML-KEM and ML-DSA in CNG, and on Linux with OpenSSL 3.5 or later..
+        /// </summary>
+        internal static string PostQuantum_Requirement_OtherOperatingSystem {
+            get {
+                return ResourceManager.GetString("PostQuantum_Requirement_OtherOperatingSystem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to an OpenSSL version that could not be read.
+        /// </summary>
+        internal static string PostQuantum_OpenSslVersionUnknown {
+            get {
+                return ResourceManager.GetString("PostQuantum_OpenSslVersionUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Post-Quantum Algorithm Needs .NET 10.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_RequiresNet10 {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_RequiresNet10", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ML-KEM and ML-DSA are only in the .NET 10 build of the Cryptography activities. The robot runs on an older .NET version. Run the workflow on a robot that runs .NET 10..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_RequiresNet10 {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_RequiresNet10", resourceCulture);
+            }
+        }
     }
 }

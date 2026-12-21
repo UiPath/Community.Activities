@@ -736,4 +736,178 @@
   <data name="Validation_KdfIterations_BelowMinimum" xml:space="preserve">
     <value>KDF iterations = {0} is below the {1}-iteration minimum (NIST SP 800-132 floor). OWASP currently recommends 1,300,000 for PBKDF2-SHA1 and 600,000 for PBKDF2-SHA256.</value>
   </data>
+  <data name="MLKem" xml:space="preserve">
+    <value>ML-KEM - Post-quantum public key encryption</value>
+  </data>
+  <data name="PostQuantumKeyAlgorithm_MLKem768" xml:space="preserve">
+    <value>ML-KEM-768 (encryption)</value>
+  </data>
+  <data name="PostQuantumKeyAlgorithm_MLKem1024" xml:space="preserve">
+    <value>ML-KEM-1024 (encryption)</value>
+  </data>
+  <data name="PostQuantumKeyAlgorithm_MLDsa65" xml:space="preserve">
+    <value>ML-DSA-65 (signing)</value>
+  </data>
+  <data name="PostQuantumKeyAlgorithm_MLDsa87" xml:space="preserve">
+    <value>ML-DSA-87 (signing)</value>
+  </data>
+  <data name="PostQuantum_AlgorithmNotSupported" xml:space="preserve">
+    <value>{0} is not supported by the operating system on this machine. {1}</value>
+    <comment>{0} is the algorithm name: ML-KEM or ML-DSA. {1} is a sentence with the requirement for the operating system (PostQuantum_Requirement_*).</comment>
+  </data>
+  <data name="PostQuantum_InvalidMessage" xml:space="preserve">
+    <value>The input is not an ML-KEM encrypted message, or it is incomplete.</value>
+  </data>
+  <data name="PostQuantum_UnsupportedFormatVersion" xml:space="preserve">
+    <value>The ML-KEM message uses format version {0}, which this version of the Cryptography activities cannot read. Update the Cryptography activities package.</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="PostQuantum_ParameterSetMismatch" xml:space="preserve">
+    <value>The message was encrypted for an {0} key, but the private key is {1}. Use the private key that matches the public key the message was encrypted for.</value>
+    <comment>{0} and {1} are parameter set names, for example ML-KEM-1024.</comment>
+  </data>
+  <data name="PostQuantum_DecryptionFailed" xml:space="preserve">
+    <value>The message cannot be decrypted. Either the private key does not match the public key the message was encrypted for, or the message was changed after encryption.</value>
+  </data>
+  <data name="PostQuantum_InvalidKey" xml:space="preserve">
+    <value>The key is not a valid {0} in PEM format.</value>
+    <comment>{0} is the expected key, for example ML-KEM public key.</comment>
+  </data>
+  <data name="PostQuantum_KeyPasswordRequired" xml:space="preserve">
+    <value>The private key is protected by a password. Provide the password.</value>
+  </data>
+  <data name="PostQuantum_KeyPasswordInvalid" xml:space="preserve">
+    <value>The private key cannot be decrypted. Check the password, and check that the file holds the right type of key.</value>
+  </data>
+  <data name="PostQuantum_MissingValue" xml:space="preserve">
+    <value>{0} must have a value.</value>
+    <comment>{0} is a property display name.</comment>
+  </data>
+  <data name="PostQuantum_FileNotFound" xml:space="preserve">
+    <value>{0}: the file '{1}' does not exist.</value>
+    <comment>{0} is a property display name, {1} a file path.</comment>
+  </data>
+  <data name="PostQuantum_OutputFileExists" xml:space="preserve">
+    <value>The file '{0}' already exists. Turn on Overwrite to replace it, or choose another path.</value>
+    <comment>{0} is a file path.</comment>
+  </data>
+  <data name="PostQuantum_UnknownKeyAlgorithm" xml:space="preserve">
+    <value>'{0}' is not a post-quantum key algorithm. Choose ML-KEM-768, ML-KEM-1024, ML-DSA-65 or ML-DSA-87.</value>
+    <comment>{0} is the value that was given.</comment>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_AlgorithmNotSupported" xml:space="preserve">
+    <value>Post-Quantum Algorithm Not Supported</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_AlgorithmNotSupported" xml:space="preserve">
+    <value>The operating system of the robot does not provide the post-quantum algorithm. On Windows it needs ML-KEM and ML-DSA in CNG; on Linux it needs OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_InvalidMessage" xml:space="preserve">
+    <value>Not an ML-KEM Message</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_InvalidMessage" xml:space="preserve">
+    <value>The input was not produced by ML-KEM encryption, or part of it is missing. Check that you pass the complete output of Encrypt with ML-KEM.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_UnsupportedFormatVersion" xml:space="preserve">
+    <value>Unknown ML-KEM Format Version</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_UnsupportedFormatVersion" xml:space="preserve">
+    <value>The message was produced by a newer version of the Cryptography activities. Update the package on this robot.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_ParameterSetMismatch" xml:space="preserve">
+    <value>ML-KEM Key Size Mismatch</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_ParameterSetMismatch" xml:space="preserve">
+    <value>The private key has a different ML-KEM parameter set than the public key the message was encrypted for. Use the matching private key.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_DecryptionFailed" xml:space="preserve">
+    <value>ML-KEM Decryption Failed</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_DecryptionFailed" xml:space="preserve">
+    <value>The private key does not match the recipient key of the message, or the message was changed. Check the key file and the input.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_InvalidKey" xml:space="preserve">
+    <value>Invalid Post-Quantum Key</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_InvalidKey" xml:space="preserve">
+    <value>The key file is not a PEM key of the expected type. Use the public or private key file created by Generate Post-Quantum Key Pair or a compatible tool.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_KeyPasswordRequired" xml:space="preserve">
+    <value>Private Key Password Required</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_KeyPasswordRequired" xml:space="preserve">
+    <value>The private key is encrypted. Provide the password it was created with.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_KeyPasswordInvalid" xml:space="preserve">
+    <value>Private Key Cannot Be Decrypted</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_KeyPasswordInvalid" xml:space="preserve">
+    <value>The password does not open the private key, or the file holds another type of key. Check the password and the key file.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_MissingValue" xml:space="preserve">
+    <value>Required Value Missing</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_MissingValue" xml:space="preserve">
+    <value>A property that the selected operation needs has no value. Set the property named in the message.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_FileNotFound" xml:space="preserve">
+    <value>File Not Found</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_FileNotFound" xml:space="preserve">
+    <value>The file in the message does not exist. Check the path.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_OutputFileExists" xml:space="preserve">
+    <value>Output File Already Exists</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_OutputFileExists" xml:space="preserve">
+    <value>The output file already exists and Overwrite is off. Turn on Overwrite or choose another path.</value>
+  </data>
+  <data name="PostQuantum_OutputNotWritable" xml:space="preserve">
+    <value>'{0}' is a folder or a read-only file, so the key files were not written. Choose another path, or make the file writable.</value>
+    <comment>{0} is a file path.</comment>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_OutputNotWritable" xml:space="preserve">
+    <value>Output Path Not Writable</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_OutputNotWritable" xml:space="preserve">
+    <value>An output path names a folder or a read-only file. Nothing was written. Choose another path, or make the file writable.</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_UnknownKeyAlgorithm" xml:space="preserve">
+    <value>Unknown Post-Quantum Key Algorithm</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_UnknownKeyAlgorithm" xml:space="preserve">
+    <value>The key algorithm is not one of ML-KEM-768, ML-KEM-1024, ML-DSA-65 or ML-DSA-87. Choose one of these.</value>
+  </data>
+  <data name="PostQuantum_SameFilePath" xml:space="preserve">
+    <value>{0} and {1} point at the same file. Choose different files, so that one is not overwritten by the other.</value>
+    <comment>{0} and {1} are property display names.</comment>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_SameFilePath" xml:space="preserve">
+    <value>Same File Used Twice</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_SameFilePath" xml:space="preserve">
+    <value>Two file paths of the activity name the same file, so writing one would overwrite the other. Choose different paths.</value>
+  </data>
+  <data name="PostQuantum_RequiresNet10" xml:space="preserve">
+    <value>{0} needs UiPath Robot 26.10 or later. This process runs .NET {1} and loaded the Cryptography activities build without post-quantum algorithms. To run or debug the project from Studio or on a remote robot, set the project to .NET 10.</value>
+    <comment>{0} is the algorithm name: ML-KEM or ML-DSA. {1} is a .NET version, for example 8.0.</comment>
+  </data>
+  <data name="PostQuantum_Requirement_Windows" xml:space="preserve">
+    <value>On Windows it needs a Windows version whose CNG crypto library provides ML-KEM and ML-DSA.</value>
+  </data>
+  <data name="PostQuantum_Requirement_Linux" xml:space="preserve">
+    <value>On Linux it needs OpenSSL 3.5 or later, and this machine has {0}.</value>
+    <comment>{0} is an OpenSSL version, for example OpenSSL 3.0.13, or the PostQuantum_OpenSslVersionUnknown text.</comment>
+  </data>
+  <data name="PostQuantum_Requirement_OtherOperatingSystem" xml:space="preserve">
+    <value>It is supported on Windows with ML-KEM and ML-DSA in CNG, and on Linux with OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="PostQuantum_OpenSslVersionUnknown" xml:space="preserve">
+    <value>an OpenSSL version that could not be read</value>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_RequiresNet10" xml:space="preserve">
+    <value>Post-Quantum Algorithm Needs Robot 26.10</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_RequiresNet10" xml:space="preserve">
+    <value>ML-KEM and ML-DSA run on UiPath Robot 26.10 or later. To run or debug the project from Studio or on a remote robot, set the project to .NET 10.</value>
+  </data>
 </root>

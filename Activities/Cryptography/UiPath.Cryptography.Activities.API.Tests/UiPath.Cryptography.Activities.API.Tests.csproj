@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>$(PortableFramework)</TargetFrameworks>
+    <TargetFrameworks>$(CryptographyFrameworks)</TargetFrameworks>
     <OutputPath>..\..\OutputTests\Cryptography\</OutputPath>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <UseWindowsForms Condition="'$(TargetFramework)'=='$(WindowsFramework)'">true</UseWindowsForms>

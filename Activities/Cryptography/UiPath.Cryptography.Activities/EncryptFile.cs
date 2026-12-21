@@ -9,6 +9,7 @@ using System.Security;
 using System.Text;
 using UiPath.Cryptography.Activities.Helpers;
 using UiPath.Cryptography.Activities.Models;
+using UiPath.Cryptography.Activities.PostQuantum;
 using UiPath.Cryptography.Activities.Properties;
 using UiPath.Cryptography.Enums;
 using UiPath.Platform.ResourceHandling;
@@ -200,7 +201,7 @@ namespace UiPath.Cryptography.Activities
                 metadata.AddValidationError(new ValidationError(Resources.OutputFileName_IgnoredWhenOutputFilePathSet, isWarning: true, nameof(OutputFileName)));
             }
 
-            if (Iv != null && Format == SymmetricWireFormat.Raw && Algorithm != EncryptionAlgorithm.PGP)
+            if (Iv != null && Format == SymmetricWireFormat.Raw && Algorithm != EncryptionAlgorithm.PGP && Algorithm != EncryptionAlgorithm.MLKem)
             {
                 metadata.AddValidationError(new ValidationError(Resources.Iv_NonceReuseWarning, isWarning: true, nameof(Iv)));
             }
@@ -214,6 +215,9 @@ namespace UiPath.Cryptography.Activities
 
             try
             {
+                if (Algorithm == EncryptionAlgorithm.MLKem)
+                    PostQuantumHelper.EnsureMLKemSupported();
+
                 var inputFilePath = InputFilePath.Get(context);
                 var inputFile = InputFile.Get(context);
                 var outputFilePath = OutputFilePath.Get(context);
@@ -230,9 +234,12 @@ namespace UiPath.Cryptography.Activities
 
                 var result = FilePathHelpers.GetDefaultFileNameAndLocation(inputFile, inputFilePath, outputFileName, Overwrite, outputFilePath, Encrypted);
 
-                var encrypted = Algorithm == EncryptionAlgorithm.PGP
-                    ? ExecutePgpEncrypt(context, result.Item3)
-                    : ExecuteSymmetricEncrypt(context, File.ReadAllBytes(result.Item3), keyEncoding, key, keySecureString);
+                var encrypted = Algorithm switch
+                {
+                    EncryptionAlgorithm.PGP => ExecutePgpEncrypt(context, result.Item3),
+                    EncryptionAlgorithm.MLKem => ExecuteMLKemEncrypt(context, File.ReadAllBytes(result.Item3)),
+                    _ => ExecuteSymmetricEncrypt(context, File.ReadAllBytes(result.Item3), keyEncoding, key, keySecureString),
+                };
 
                 WriteEncryptedOutput(context, outputFilePath, encrypted, result);
 #if ENABLE_DEFAULT_TELEMETRY
@@ -255,7 +262,7 @@ namespace UiPath.Cryptography.Activities
             keySecureString = null;
             keyEncoding = null;
 
-            if (Algorithm == EncryptionAlgorithm.PGP) return;
+            if (Algorithm == EncryptionAlgorithm.PGP || Algorithm == EncryptionAlgorithm.MLKem) return;
 
             key = Key.Get(context);
             keySecureString = KeySecureString.Get(context);
@@ -285,6 +292,14 @@ namespace UiPath.Cryptography.Activities
                 ivString: ivString, kdfIterations: iterations, needsIv: true,
                 dispatch: (k, iv) => SymmetricInteropHelper.DispatchEncrypt(
                     Algorithm, Format, iterations, k, iv, inputBytes, AesKeySize));
+        }
+
+        private byte[] ExecuteMLKemEncrypt(CodeActivityContext context, byte[] inputBytes)
+        {
+            var publicKeyPem = PostQuantumFileHelper.ReadKeyPem(
+                PublicKeyFilePath.Get(context), PublicKeyFile?.Get(context), Resources.Activity_EncryptFile_Property_PublicKeyFilePath_Name);
+
+            return PostQuantumHelper.MLKemEncrypt(inputBytes, publicKeyPem);
         }
 
         private byte[] ExecutePgpEncrypt(CodeActivityContext context, string inputPath)

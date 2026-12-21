@@ -199,10 +199,22 @@ namespace UiPath.Cryptography
                     // not the algorithm choice — so this path is not FIPS-compliant.
                     return false;
 
+                case EncryptionAlgorithm.MLKem:
+                    // ML-KEM (FIPS 203), HKDF-SHA256 and AES-256-GCM all run in the operating system's crypto
+                    // module through .NET, so they stay inside its FIPS boundary.
+                    return true;
+
                 default:
                     return true;
             }
         }
+
+        /// <summary>
+        /// Whether the post-quantum algorithm may run when the operating system is in FIPS mode. ML-KEM (FIPS 203)
+        /// and ML-DSA (FIPS 204) are FIPS approved and run in the operating system's crypto module, so all are allowed.
+        /// </summary>
+        [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Kept per algorithm, like the other IsFipsCompliant overloads, so the allow-list stays in one place.")]
+        public static bool IsFipsCompliant(PostQuantumKeyAlgorithm algorithm) => true;
 
         /// <summary>
         /// Whether the hash or keyed hash algorithm is FIPS approved. MD5 is not; SHA-1 and HMAC-SHA1 are still

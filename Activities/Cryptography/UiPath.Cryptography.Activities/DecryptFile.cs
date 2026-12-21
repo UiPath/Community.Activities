@@ -10,6 +10,7 @@ using System.Security.Cryptography;
 using System.Text;
 using UiPath.Cryptography.Activities.Helpers;
 using UiPath.Cryptography.Activities.Models;
+using UiPath.Cryptography.Activities.PostQuantum;
 using UiPath.Cryptography.Activities.Properties;
 using UiPath.Cryptography.Enums;
 using UiPath.Platform.ResourceHandling;
@@ -204,6 +205,9 @@ namespace UiPath.Cryptography.Activities
 
             try
             {
+                if (Algorithm == EncryptionAlgorithm.MLKem)
+                    PostQuantumHelper.EnsureMLKemSupported();
+
                 var inputFilePath = InputFilePath.Get(context);
                 var inputFile = InputFile.Get(context);
                 var outputFilePath = OutputFilePath.Get(context);
@@ -221,9 +225,12 @@ namespace UiPath.Cryptography.Activities
                 var result = FilePathHelpers.GetDefaultFileNameAndLocation(inputFile, inputFilePath, outputFileName, Overwrite, outputFilePath, Decrypted);
                 var encrypted = File.ReadAllBytes(result.Item3);
 
-                var decrypted = Algorithm == EncryptionAlgorithm.PGP
-                    ? ExecutePgpDecrypt(context, encrypted)
-                    : ExecuteSymmetricDecrypt(context, encrypted, keyEncoding, key, keySecureString);
+                var decrypted = Algorithm switch
+                {
+                    EncryptionAlgorithm.PGP => ExecutePgpDecrypt(context, encrypted),
+                    EncryptionAlgorithm.MLKem => ExecuteMLKemDecrypt(context, encrypted),
+                    _ => ExecuteSymmetricDecrypt(context, encrypted, keyEncoding, key, keySecureString),
+                };
 
                 WriteDecryptedOutput(context, outputFilePath, decrypted, result);
 #if ENABLE_DEFAULT_TELEMETRY
@@ -250,7 +257,7 @@ namespace UiPath.Cryptography.Activities
             keySecureString = null;
             keyEncoding = null;
 
-            if (Algorithm == EncryptionAlgorithm.PGP) return;
+            if (Algorithm == EncryptionAlgorithm.PGP || Algorithm == EncryptionAlgorithm.MLKem) return;
 
             key = Key.Get(context);
             keySecureString = KeySecureString.Get(context);
@@ -267,6 +274,15 @@ namespace UiPath.Cryptography.Activities
                 throw new ArgumentNullException(Resources.Encoding);
 
             keyEncoding = EncodingHelpers.KeyEncodingOrString(keyEncoding, keyEncodingString);
+        }
+
+        private byte[] ExecuteMLKemDecrypt(CodeActivityContext context, byte[] encrypted)
+        {
+            var privateKeyPem = PostQuantumFileHelper.ReadKeyPem(
+                PrivateKeyFilePath.Get(context), PrivateKeyFile?.Get(context), Resources.Activity_DecryptFile_Property_PrivateKeyFilePath_Name);
+            var password = PostQuantumFileHelper.ResolveOptionalPassword(Passphrase.Get(context), PassphraseSecureString.Get(context));
+
+            return PostQuantumHelper.MLKemDecrypt(encrypted, privateKeyPem, password);
         }
 
         private byte[] ExecutePgpDecrypt(CodeActivityContext context, byte[] encrypted)
