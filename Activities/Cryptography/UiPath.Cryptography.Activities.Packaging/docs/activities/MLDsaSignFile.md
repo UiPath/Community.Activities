@@ -45,5 +45,5 @@ Signs a file with an ML-DSA private key (FIPS 204) and saves the detached signat
 
 ## Notes
 
-- The signature path must name a file other than the input. The check compares full paths and does not follow symbolic links, junctions or hard links. With `Overwrite` on, a signature path that reaches the input through a link replaces the input with the signature.
+- The signature path must name a file other than the input and the private key file. The check compares full paths and does not follow symbolic links, junctions or hard links. With `Overwrite` on, a signature path that reaches one of them through a link replaces that file with the signature.
 - The whole file is read into memory and signed with pure ML-DSA (empty context). OpenSSL 3.5 verifies it with `openssl pkeyutl -verify -rawin -pubin -inkey mldsa_public.pem -in contract.pdf -sigfile contract.pdf.sig`.

@@ -178,6 +178,25 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
         });
 
         [Fact]
+        public void SignFile_SignatureOverThePrivateKey_FailsAndKeepsTheKey() => PostQuantumTestSupport.RunWithMLDsa(() =>
+        {
+            using var folder = new TempFolder();
+            var keys = PostQuantumTestSupport.GenerateKeys(PostQuantumKeyAlgorithm.MLDsa65);
+            var privateKeyPath = folder.WriteText("priv.pem", keys.PrivateKeyPem);
+
+            var ex = Should.Throw<ArgumentException>(() => WorkflowInvoker.Invoke(new MLDsaSignFile
+            {
+                InputFilePath = new InArgument<string>(folder.WriteText("data.txt", "data")),
+                PrivateKeyFilePath = new InArgument<string>(privateKeyPath),
+                SignatureFilePath = new InArgument<string>(privateKeyPath),
+                Overwrite = true,
+            }));
+
+            PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_SameFilePath);
+            File.ReadAllText(privateKeyPath).ShouldBe(keys.PrivateKeyPem);
+        });
+
+        [Fact]
         public void SignText_WithMLKemPrivateKey_IsRefusedAsInvalidKey() => PostQuantumTestSupport.RunWithMLDsa(() =>
         {
             using var folder = new TempFolder();

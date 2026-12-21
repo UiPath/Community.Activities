@@ -97,8 +97,9 @@ namespace UiPath.Cryptography.Activities
 
                 var inputPath = PostQuantumFileHelper.ResolveExistingFile(
                     InputFilePath.Get(context), InputFile?.Get(context), Resources.Activity_MLDsaSignFile_Property_InputFilePath_Name);
-                var privateKeyPem = PostQuantumFileHelper.ReadKeyPem(
+                var privateKeyPath = PostQuantumFileHelper.ResolveExistingFile(
                     PrivateKeyFilePath.Get(context), PrivateKeyFile?.Get(context), Resources.Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Name);
+                var privateKeyPem = File.ReadAllText(privateKeyPath);
                 var password = PostQuantumFileHelper.ResolveOptionalPassword(Passphrase.Get(context), PassphraseSecureString.Get(context));
 
                 var signaturePath = SignatureFilePath.Get(context);
@@ -106,6 +107,10 @@ namespace UiPath.Cryptography.Activities
                     signaturePath = inputPath + DefaultSignatureExtension;
                 PostQuantumFileHelper.EnsureDifferentFiles(
                     inputPath, Resources.Activity_MLDsaSignFile_Property_InputFilePath_Name,
+                    signaturePath, Resources.Activity_MLDsaSignFile_Property_SignatureFilePath_Name);
+                // With Overwrite on, the signature would otherwise replace the signing key itself.
+                PostQuantumFileHelper.EnsureDifferentFiles(
+                    privateKeyPath, Resources.Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Name,
                     signaturePath, Resources.Activity_MLDsaSignFile_Property_SignatureFilePath_Name);
                 if (File.Exists(signaturePath) && !Overwrite)
                     throw PostQuantumExceptionFactory.CreateOutputFileExistsError(signaturePath);

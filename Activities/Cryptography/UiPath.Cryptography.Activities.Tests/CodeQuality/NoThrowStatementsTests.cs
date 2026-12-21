@@ -71,10 +71,28 @@ namespace UiPath.Cryptography.Activities.Tests.CodeQuality
 
     internal static class SourcePaths
     {
-        // The test assembly is built to Activities/OutputTests/Cryptography/<tfm>/; the sources are under Activities/Cryptography/.
-        // The assembly's own folder is used rather than AppContext.BaseDirectory, which is the runner's folder under some runners.
-        public static string Resolve(string projectRelativePath) =>
-            Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(SourcePaths).Assembly.Location), "..", "..", "..", "Cryptography", projectRelativePath));
+        private static readonly Lazy<string> CryptographyRoot = new(FindCryptographyRoot);
+
+        public static string Resolve(string projectRelativePath) => Path.Combine(CryptographyRoot.Value, projectRelativePath);
+
+        // A local build runs the test assembly from Activities/OutputTests/Cryptography/<tfm>/, while CI downloads it to
+        // <checkout>/OutputTests/Cryptography/<tfm>/; the sources are under <checkout>/Activities/Cryptography/ in both.
+        // So the folders above the assembly are searched for either layout. The assembly's own folder is used rather
+        // than AppContext.BaseDirectory, which is the runner's folder under some runners.
+        private static string FindCryptographyRoot()
+        {
+            var start = Path.GetDirectoryName(typeof(SourcePaths).Assembly.Location);
+            for (var folder = new DirectoryInfo(start); folder != null; folder = folder.Parent)
+            {
+                foreach (var candidate in new[] { Path.Combine(folder.FullName, "Cryptography"), Path.Combine(folder.FullName, "Activities", "Cryptography") })
+                {
+                    if (Directory.Exists(Path.Combine(candidate, "UiPath.Cryptography.Activities.Tests")))
+                        return candidate;
+                }
+            }
+
+            throw new DirectoryNotFoundException($"No Cryptography source folder found above '{start}'.");
+        }
 
         public static IEnumerable<string> CSharpFiles(string directory) =>
             Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories)
