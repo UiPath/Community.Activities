@@ -109,6 +109,14 @@ namespace UiPath.Cryptography
                 .Build();
         }
 
+        /// <param name="path">The output path that names a folder or a read-only file.</param>
+        public static IOException CreateOutputNotWritableError(string path)
+        {
+            return new ExceptionBuilder<IOException>(string.Format(Resources.PostQuantum_OutputNotWritable, path))
+                .WithErrorInfo(ErrorCodes.PostQuantum_Sys_OutputNotWritable)
+                .Build();
+        }
+
         /// <param name="algorithm">The value that is not a known post-quantum key algorithm.</param>
         public static ArgumentException CreateUnknownKeyAlgorithmError(string algorithm)
         {

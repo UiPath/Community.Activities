@@ -36,6 +36,16 @@ namespace UiPath.Cryptography.Activities.PostQuantum
                 throw PostQuantumExceptionFactory.CreateSameFilePathError(firstDisplayName, secondDisplayName);
         }
 
+        /// <summary>
+        /// Throws when <paramref name="path"/> names a folder or a read-only file, where writing would fail. Key
+        /// generation checks both key paths before writing either, so these failures never leave a pair half replaced.
+        /// </summary>
+        public static void EnsureWritableOutput(string path)
+        {
+            if (Directory.Exists(path) || (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)))
+                throw PostQuantumExceptionFactory.CreateOutputNotWritableError(path);
+        }
+
         /// <summary>Reads a PEM key file given as a path-or-resource input.</summary>
         public static string ReadKeyPem(string path, IResource resource, string displayName) =>
             File.ReadAllText(ResolveExistingFile(path, resource, displayName));

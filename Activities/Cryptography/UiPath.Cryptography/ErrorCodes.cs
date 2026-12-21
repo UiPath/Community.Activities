@@ -22,6 +22,7 @@ namespace UiPath.Cryptography
         public const string PostQuantum_Sys_MissingValue = "Cryptography.PostQuantum.Sys.MissingValue";
         public const string PostQuantum_Sys_FileNotFound = "Cryptography.PostQuantum.Sys.FileNotFound";
         public const string PostQuantum_Sys_OutputFileExists = "Cryptography.PostQuantum.Sys.OutputFileExists";
+        public const string PostQuantum_Sys_OutputNotWritable = "Cryptography.PostQuantum.Sys.OutputNotWritable";
         public const string PostQuantum_Sys_UnknownKeyAlgorithm = "Cryptography.PostQuantum.Sys.UnknownKeyAlgorithm";
         public const string PostQuantum_Sys_SameFilePath = "Cryptography.PostQuantum.Sys.SameFilePath";
 

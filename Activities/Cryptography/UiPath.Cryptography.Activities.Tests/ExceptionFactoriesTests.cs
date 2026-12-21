@@ -181,6 +181,21 @@ namespace UiPath.Cryptography.Activities.Tests
         }
 
         [Fact]
+        public void CreateOutputNotWritableError_CreatesExceptionWithErrorInfo()
+        {
+            var exception = PostQuantumExceptionFactory.CreateOutputNotWritableError(@"C:\keys\priv.pem");
+
+            Assert.IsType<IOException>(exception);
+            var error = exception.Error();
+            Assert.NotNull(error);
+            Assert.Equal(ErrorCodes.PostQuantum_Sys_OutputNotWritable, error.Code);
+            Assert.False(string.IsNullOrWhiteSpace(error.Title));
+            Assert.False(string.IsNullOrWhiteSpace(error.Detail));
+            Assert.Equal(ErrorCategory.System, error.Category);
+            Assert.Contains(@"C:\keys\priv.pem", exception.Message);
+        }
+
+        [Fact]
         public void CreateUnknownKeyAlgorithmError_CreatesExceptionWithErrorInfo()
         {
             var exception = PostQuantumExceptionFactory.CreateUnknownKeyAlgorithmError("99");

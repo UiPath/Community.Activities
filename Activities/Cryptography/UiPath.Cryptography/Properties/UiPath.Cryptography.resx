@@ -861,6 +861,16 @@
   <data name="ErrorDetail_PostQuantum_Sys_OutputFileExists" xml:space="preserve">
     <value>The output file already exists and Overwrite is off. Turn on Overwrite or choose another path.</value>
   </data>
+  <data name="PostQuantum_OutputNotWritable" xml:space="preserve">
+    <value>'{0}' is a folder or a read-only file, so the key files were not written. Choose another path, or make the file writable.</value>
+    <comment>{0} is a file path.</comment>
+  </data>
+  <data name="ErrorTitle_PostQuantum_Sys_OutputNotWritable" xml:space="preserve">
+    <value>Output Path Not Writable</value>
+  </data>
+  <data name="ErrorDetail_PostQuantum_Sys_OutputNotWritable" xml:space="preserve">
+    <value>An output path names a folder or a read-only file. Nothing was written. Choose another path, or make the file writable.</value>
+  </data>
   <data name="ErrorTitle_PostQuantum_Sys_UnknownKeyAlgorithm" xml:space="preserve">
     <value>Unknown Post-Quantum Key Algorithm</value>
   </data>

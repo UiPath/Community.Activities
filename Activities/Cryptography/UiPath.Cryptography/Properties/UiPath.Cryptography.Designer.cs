@@ -2257,6 +2257,33 @@ namespace UiPath.Cryptography.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to &apos;{0}&apos; is a folder or a read-only file, so the key files were not written. Choose another path, or make the file writable..
+        /// </summary>
+        internal static string PostQuantum_OutputNotWritable {
+            get {
+                return ResourceManager.GetString("PostQuantum_OutputNotWritable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Output Path Not Writable.
+        /// </summary>
+        internal static string ErrorTitle_PostQuantum_Sys_OutputNotWritable {
+            get {
+                return ResourceManager.GetString("ErrorTitle_PostQuantum_Sys_OutputNotWritable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An output path names a folder or a read-only file. Nothing was written. Choose another path, or make the file writable..
+        /// </summary>
+        internal static string ErrorDetail_PostQuantum_Sys_OutputNotWritable {
+            get {
+                return ResourceManager.GetString("ErrorDetail_PostQuantum_Sys_OutputNotWritable", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unknown Post-Quantum Key Algorithm.
         /// </summary>
         internal static string ErrorTitle_PostQuantum_Sys_UnknownKeyAlgorithm {

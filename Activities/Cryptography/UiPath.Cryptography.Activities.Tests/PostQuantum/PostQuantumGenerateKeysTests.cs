@@ -139,6 +139,52 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
         });
 
         [Fact]
+        public void Generate_OverwriteWithPrivateKeyPathAFolder_FailsAndKeepsPublicKey() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            using var folder = new TempFolder();
+            PostQuantumHelper.EnsureMLKemSupported();
+            var publicKeyPath = folder.WriteText("pub.pem", "old public");
+            var privateKeyPath = Directory.CreateDirectory(folder.File("priv.pem")).FullName;
+
+            var ex = Should.Throw<IOException>(() => WorkflowInvoker.Invoke(new PostQuantumGenerateKeys
+            {
+                PublicKeyFilePath = new InArgument<string>(publicKeyPath),
+                PrivateKeyFilePath = new InArgument<string>(privateKeyPath),
+                Overwrite = true,
+            }));
+
+            PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_OutputNotWritable);
+            File.ReadAllText(publicKeyPath).ShouldBe("old public");
+        });
+
+        [Fact]
+        public void Generate_OverwriteWithReadOnlyPrivateKey_FailsAndKeepsBothFiles() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            using var folder = new TempFolder();
+            PostQuantumHelper.EnsureMLKemSupported();
+            var publicKeyPath = folder.WriteText("pub.pem", "old public");
+            var privateKeyPath = folder.WriteText("priv.pem", "old private");
+            File.SetAttributes(privateKeyPath, FileAttributes.ReadOnly);
+            try
+            {
+                var ex = Should.Throw<IOException>(() => WorkflowInvoker.Invoke(new PostQuantumGenerateKeys
+                {
+                    PublicKeyFilePath = new InArgument<string>(publicKeyPath),
+                    PrivateKeyFilePath = new InArgument<string>(privateKeyPath),
+                    Overwrite = true,
+                }));
+
+                PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_OutputNotWritable);
+                File.ReadAllText(publicKeyPath).ShouldBe("old public");
+                File.ReadAllText(privateKeyPath).ShouldBe("old private");
+            }
+            finally
+            {
+                File.SetAttributes(privateKeyPath, FileAttributes.Normal);
+            }
+        });
+
+        [Fact]
         public void GenerateKeyPair_UndefinedAlgorithmValue_FailsWithUnknownKeyAlgorithm()
         {
             var ex = Should.Throw<ArgumentException>(() => PostQuantumHelper.GenerateKeyPair((PostQuantumKeyAlgorithm)99, null));

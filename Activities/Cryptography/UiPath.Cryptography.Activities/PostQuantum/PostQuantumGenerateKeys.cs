@@ -111,6 +111,11 @@ namespace UiPath.Cryptography.Activities
                         throw PostQuantumExceptionFactory.CreateOutputFileExistsError(privateKeyFilePath);
                 }
 
+                // Both paths are checked before either key is written, so a private key path that cannot be written
+                // does not leave a new public key next to the old private key.
+                PostQuantumFileHelper.EnsureWritableOutput(publicKeyFilePath);
+                PostQuantumFileHelper.EnsureWritableOutput(privateKeyFilePath);
+
                 var password = PostQuantumFileHelper.ResolveOptionalPassword(Passphrase.Get(context), PassphraseSecureString.Get(context));
                 var keyPair = PostQuantumHelper.GenerateKeyPair(Algorithm, password);
 
