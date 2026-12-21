@@ -77,8 +77,8 @@ namespace UiPath.Cryptography.Activities.API
             FromPem(File.ReadAllText(PostQuantumKeyFiles.ExistingPath(path)), password);
 
         /// <summary>
-        /// Writes the PEM text to <paramref name="filePath"/>. An encrypted key stays encrypted. On Linux and macOS a new
-        /// file is readable by the owner only.
+        /// Writes the PEM text to <paramref name="filePath"/>. An encrypted key stays encrypted. On Linux and macOS the file
+        /// is readable and writable by the owner only, also when it replaces an existing file.
         /// </summary>
         public void Save(string filePath, bool overwrite = false) => PostQuantumKeyFiles.Write(filePath, Pem, overwrite, isPrivateKey: true);
 

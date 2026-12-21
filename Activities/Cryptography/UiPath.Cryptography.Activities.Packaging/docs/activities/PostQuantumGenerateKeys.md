@@ -58,4 +58,4 @@ Creates an ML-KEM key pair (FIPS 203, for encryption) or an ML-DSA key pair (FIP
 ## Notes
 
 - The key files are standard PEM: OpenSSL 3.5 and later read them (`openssl pkey -in mlkem_private.pem -text`).
-- On Linux and macOS a new private key file is readable and writable by its owner only; a file that already exists keeps its permissions. On Windows the file inherits the permissions of its folder. Protect the key with a password, a folder only the robot account can read, or both.
+- On Linux and macOS the private key file is readable and writable by its owner only, also when it replaces an existing file. On Windows a new file inherits the permissions of its folder, and an existing file keeps its permissions. Protect the key with a password, a folder only the robot account can read, or both.

@@ -28,7 +28,7 @@
 		<PackageReference Update="UiPath.CodedWorkflows" Version="24.10.3"/>
 
 		<PackageReference Update="System.Drawing.Common" Version="8.0.0" />
-		<PackageReference Update="System.Formats.Asn1" Version="10.0.16" />
+		<PackageReference Update="System.Formats.Asn1" Version="10.0.13" />
 		<PackageReference Update="UiPath.ErrorInfo" Version="25.10.2" />
 		<PackageReference Update="PgpCore" Version="8.1.1" />
 		<PackageReference Update="BouncyCastle.Cryptography" Version="2.7.0" />

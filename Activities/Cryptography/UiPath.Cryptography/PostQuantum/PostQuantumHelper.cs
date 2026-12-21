@@ -94,20 +94,59 @@ namespace UiPath.Cryptography
         }
 
         /// <summary>
-        /// Writes a PEM key file, creating missing folders. A private key file that does not exist yet is created
-        /// readable and writable by the owner only on Linux and macOS, where new files are otherwise usually readable
-        /// by every user. On Windows the file inherits the permissions of its folder.
+        /// Writes a PEM key file, creating missing folders. On Linux and macOS a private key file is always readable and
+        /// writable by the owner only, also when it replaces an existing file, where new files are otherwise usually
+        /// readable by every user. On Windows the file inherits the permissions of its folder, or keeps those of the file
+        /// it overwrites.
         /// </summary>
         public static void WriteKeyFile(string path, string pem, bool isPrivateKey)
         {
-            var directory = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
+            var directory = Path.GetDirectoryName(Path.GetFullPath(path));
+            Directory.CreateDirectory(directory);
 
-            var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, Share = FileShare.None };
-            if (isPrivateKey && !OperatingSystem.IsWindows())
-                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            if (!isPrivateKey || OperatingSystem.IsWindows())
+            {
+                WritePem(path, pem, new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, Share = FileShare.None });
+                return;
+            }
 
+            // UnixCreateMode only applies when a file is created: overwriting an existing file in place would keep its
+            // permissions (often readable by every user) and would follow a symbolic link at the path. The key goes to a
+            // new owner-only file in the same folder instead, and the rename replaces the file or link at the path.
+            var tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+            try
+            {
+                WritePem(tempPath, pem, new FileStreamOptions
+                {
+                    Mode = FileMode.CreateNew,
+                    Access = FileAccess.Write,
+                    Share = FileShare.None,
+                    UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                });
+                File.Move(tempPath, path, overwrite: true);
+            }
+            catch
+            {
+                DeleteTemporaryFile(tempPath);
+                throw;
+            }
+        }
+
+        // A failed cleanup must not replace the exception that explains why the key was not written.
+        private static void DeleteTemporaryFile(string path)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The temporary file is owner-only, so leaving it behind exposes nothing to other users.
+            }
+        }
+
+        private static void WritePem(string path, string pem, FileStreamOptions options)
+        {
             using var stream = new FileStream(path, options);
             using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             writer.Write(pem);
