@@ -3684,5 +3684,851 @@ namespace UiPath.Cryptography.Activities.Properties {
         public static string Activity_KdfIterations_DisplayName_Pbkdf2Sha256 {
             get { return ResourceManager.GetString("Activity_KdfIterations_DisplayName_Pbkdf2Sha256", resourceCulture); }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Generate Post-Quantum Key Pair.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Creates an ML-KEM key pair for encryption or an ML-DSA key pair for signing, and saves the public and private keys as PEM files. Needs a robot whose operating system supports the algorithm..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Algorithm.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_Algorithm_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_Algorithm_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The key type and parameter set. ML-KEM keys encrypt (Encrypt Text and Encrypt File with ML-KEM); ML-DSA keys sign. ML-KEM-1024 and ML-DSA-87 meet CNSA 2.0..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_Algorithm_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_Algorithm_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Public key file path.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PublicKeyFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PublicKeyFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Where to save the public key (PEM, SubjectPublicKeyInfo). Share this file with whoever encrypts for you or verifies your signatures..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PublicKeyFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PublicKeyFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private key file path.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PrivateKeyFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PrivateKeyFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Where to save the private key (PEM, PKCS#8). Keep this file secret..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PrivateKeyFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PrivateKeyFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_Passphrase_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_Passphrase_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Optional. When set, the private key file is encrypted with this password. Leave empty to save the private key unencrypted..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_Passphrase_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_Passphrase_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password (secure).
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PassphraseSecureString_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PassphraseSecureString_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Optional. The password, as a secure string, that encrypts the private key file..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PassphraseSecureString_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PassphraseSecureString_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Overwrite.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_Overwrite_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_Overwrite_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When enabled, existing key files at the given paths are replaced..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_Overwrite_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_Overwrite_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continue on error.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_ContinueOnError_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_ContinueOnError_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Specifies whether the automation should continue even when the activity throws an error..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_ContinueOnError_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_ContinueOnError_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Public key file.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PublicKeyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PublicKeyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The saved public key file..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PublicKeyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PublicKeyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private key file.
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PrivateKeyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PrivateKeyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The saved private key file..
+        /// </summary>
+        public static string Activity_PostQuantumGenerateKeys_Property_PrivateKeyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_PostQuantumGenerateKeys_Property_PrivateKeyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sign Text with ML-DSA.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signs a text with an ML-DSA private key and returns the detached signature as Base64 text. Needs a robot whose operating system supports ML-DSA..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Text.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_Input_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_Input_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The text to sign..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_Input_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_Input_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private key file path.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PrivateKeyFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PrivateKeyFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to your ML-DSA private key file (PEM)..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PrivateKeyFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PrivateKeyFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private key file.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PrivateKeyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PrivateKeyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your ML-DSA private key (PEM), supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PrivateKeyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PrivateKeyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_Passphrase_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_Passphrase_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The password of the private key file. Leave empty when the key was saved without a password..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_Passphrase_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_Passphrase_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password (secure).
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PassphraseSecureString_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PassphraseSecureString_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The password of the private key file, as a secure string..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PassphraseSecureString_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PassphraseSecureString_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Text encoding.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PlaintextEncodingString_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PlaintextEncodingString_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The encoding that turns the text into the bytes that are signed. Verify with the same encoding. Empty means UTF-8..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_PlaintextEncodingString_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_PlaintextEncodingString_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continue on error.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_ContinueOnError_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_ContinueOnError_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Specifies whether the automation should continue even when the activity throws an error..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_ContinueOnError_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_ContinueOnError_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signature.
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_Result_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_Result_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The detached ML-DSA signature, as Base64 text..
+        /// </summary>
+        public static string Activity_MLDsaSignText_Property_Result_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignText_Property_Result_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sign File with ML-DSA.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signs a file with an ML-DSA private key and saves the detached signature in a separate file. Needs a robot whose operating system supports ML-DSA..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File path.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_InputFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_InputFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to the file to sign..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_InputFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_InputFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_InputFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_InputFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file to sign, supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_InputFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_InputFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private key file path.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to your ML-DSA private key file (PEM)..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Private key file.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_PrivateKeyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_PrivateKeyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your ML-DSA private key (PEM), supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_PrivateKeyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_PrivateKeyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_Passphrase_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_Passphrase_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The password of the private key file. Leave empty when the key was saved without a password..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_Passphrase_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_Passphrase_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Password (secure).
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_PassphraseSecureString_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_PassphraseSecureString_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The password of the private key file, as a secure string..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_PassphraseSecureString_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_PassphraseSecureString_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signature file path.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_SignatureFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_SignatureFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Where to save the signature. Empty means the input file path followed by .sig..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_SignatureFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_SignatureFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Overwrite.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_Overwrite_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_Overwrite_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When enabled, an existing signature file is replaced..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_Overwrite_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_Overwrite_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continue on error.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_ContinueOnError_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_ContinueOnError_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Specifies whether the automation should continue even when the activity throws an error..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_ContinueOnError_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_ContinueOnError_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signature file.
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_SignatureFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_SignatureFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The saved signature file. It holds the raw signature bytes..
+        /// </summary>
+        public static string Activity_MLDsaSignFile_Property_SignatureFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaSignFile_Property_SignatureFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Verify Text Signature with ML-DSA.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checks an ML-DSA signature of a text with the signer's public key. Returns True when the signature is valid. Needs a robot whose operating system supports ML-DSA..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Text.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_Input_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_Input_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The text that was signed..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_Input_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_Input_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signature.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_Signature_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_Signature_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The signature to check, as Base64 text (the output of Sign Text with ML-DSA)..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_Signature_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_Signature_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Public key file path.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_PublicKeyFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_PublicKeyFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to the signer's ML-DSA public key file (PEM)..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_PublicKeyFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_PublicKeyFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Public key file.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_PublicKeyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_PublicKeyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The signer's ML-DSA public key (PEM), supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_PublicKeyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_PublicKeyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Text encoding.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_PlaintextEncodingString_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_PlaintextEncodingString_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The encoding that was used when the text was signed. Empty means UTF-8..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_PlaintextEncodingString_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_PlaintextEncodingString_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continue on error.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_ContinueOnError_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_ContinueOnError_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Specifies whether the automation should continue even when the activity throws an error. On an error the result is False..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_ContinueOnError_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_ContinueOnError_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Is valid.
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_Result_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_Result_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to True when the signature is valid for the text and the public key..
+        /// </summary>
+        public static string Activity_MLDsaVerifyText_Property_Result_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyText_Property_Result_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Verify File Signature with ML-DSA.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checks a detached ML-DSA signature file with the signer's public key. Returns True when the signature is valid. Needs a robot whose operating system supports ML-DSA..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File path.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_InputFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_InputFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to the file that was signed..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_InputFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_InputFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_InputFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_InputFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file that was signed, supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_InputFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_InputFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signature file path.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_SignatureFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_SignatureFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to the signature file (raw signature bytes, as saved by Sign File with ML-DSA)..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_SignatureFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_SignatureFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signature file.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_SignatureFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_SignatureFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The signature file, supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_SignatureFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_SignatureFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Public key file path.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_PublicKeyFilePath_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_PublicKeyFilePath_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The path to the signer's ML-DSA public key file (PEM)..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_PublicKeyFilePath_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_PublicKeyFilePath_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Public key file.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_PublicKeyFile_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_PublicKeyFile_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The signer's ML-DSA public key (PEM), supplied as a file resource..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_PublicKeyFile_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_PublicKeyFile_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continue on error.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_ContinueOnError_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_ContinueOnError_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Specifies whether the automation should continue even when the activity throws an error. On an error the result is False..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_ContinueOnError_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_ContinueOnError_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Is valid.
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_Result_Name {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_Result_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to True when the signature is valid for the file and the public key..
+        /// </summary>
+        public static string Activity_MLDsaVerifyFile_Property_Result_Description {
+            get {
+                return ResourceManager.GetString("Activity_MLDsaVerifyFile_Property_Result_Description", resourceCulture);
+            }
+        }
     }
 }

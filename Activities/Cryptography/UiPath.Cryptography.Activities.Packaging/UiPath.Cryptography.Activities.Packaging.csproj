@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(PortableFramework)</TargetFrameworks>
+    <TargetFrameworks>$(CryptographyFrameworks)</TargetFrameworks>
     <OutputPath>..\..\Output\Activities\Cryptography\</OutputPath>
     <!--leave empty for ci to replace with prelease tag-->
     <VersionSuffix></VersionSuffix>
@@ -16,7 +16,7 @@
     <PackageIconUrl>https://download.uipath.com/UI_icon.png?web</PackageIconUrl>
     <PackageProjectUrl>https://docs.uipath.com/activities/docs/about-the-cryptography-activities-pack</PackageProjectUrl>
     <PackageTags>UiPathActivities</PackageTags>
-    <Description>IMPORTANT: This package version requires Studio v24.10 or above. Installing it on versions lower than the recommended ones may cause unexpected changes in your workflows. UiPath Cryptography Activities Pack. When the operating system is in FIPS mode, algorithms that are not FIPS approved (DES, TripleDES, RC2, Rijndael, ChaCha20-Poly1305, PGP, HMAC-MD5) fail with an error instead of running. Do not keep UiPath.Cryptography.Core.Activities in a project next to this package: both contain the same activities.</Description>
+    <Description>IMPORTANT: This package version requires Studio v24.10 or above. Installing it on versions lower than the recommended ones may cause unexpected changes in your workflows. UiPath Cryptography Activities Pack. When the operating system is in FIPS mode, algorithms that are not FIPS approved (DES, TripleDES, RC2, Rijndael, ChaCha20-Poly1305, PGP, HMAC-MD5) fail with an error instead of running. Do not keep UiPath.Cryptography.Core.Activities in a project next to this package: both contain the same activities. The post-quantum algorithms ML-KEM and ML-DSA need UiPath Robot 26.10 or later (a project set to .NET 10 to run or debug it from Studio or a remote robot), and Windows with ML-KEM and ML-DSA in CNG or Linux with OpenSSL 3.5 or later.</Description>
     <Authors>UiPath</Authors>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);AddDlls</TargetsForTfmSpecificBuildOutput>
@@ -27,7 +27,7 @@
     <None Include="..\LICENSE.md" Pack="true" PackagePath="" />
   </ItemGroup>
 
-  <ItemGroup Condition=" '$(TargetFramework)' == '$(PortableFramework)' ">
+  <ItemGroup Condition=" '$(TargetFramework)' == '$(PortableFramework)' Or '$(TargetFramework)' == '$(CryptographyNet10Framework)' ">
     <ProjectReference Include="..\..\Cryptography\UiPath.Cryptography.Activities\UiPath.Cryptography.Activities.csproj">
       <PrivateAssets>All</PrivateAssets>
     </ProjectReference>
@@ -38,6 +38,10 @@
 
   <ItemGroup Condition=" '$(TargetFramework)' == '$(PortableFramework)' ">
     <PackageReference Include="System.Formats.Asn1" />
+  </ItemGroup>
+
+  <ItemGroup Condition=" '$(TargetFramework)' == '$(PortableFramework)' Or '$(TargetFramework)' == '$(CryptographyNet10Framework)' ">
+    <PackageReference Include="UiPath.ErrorInfo" />
     <!-- Used by the OpenPGP implementation in UiPath.Cryptography; never loaded in FIPS mode. -->
     <PackageReference Include="PgpCore" />
     <PackageReference Include="BouncyCastle.Cryptography" />

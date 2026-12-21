@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup>
  <PackageId>.noconflict</PackageId>
- <TargetFrameworks>$(PortableFramework)</TargetFrameworks>
+ <TargetFrameworks>$(CryptographyFrameworks)</TargetFrameworks>
  <OutputPath>..\..\Output\Activities\Cryptography\</OutputPath>
  </PropertyGroup>
  <ItemGroup>
@@ -15,7 +15,12 @@
  <PackageReference Include="UiPath.Platform" />
  </ItemGroup>
  <ItemGroup>
- <EmbeddedResource Include="Resources\ActivitiesMetadata.json" />
+ <!-- Each build embeds its own metadata under the same resource name. The net8.0 file marks the post-quantum
+      activities "Browsable": false, so Studio and Studio Web leave them out of the activity list of a .NET 8 project
+      (that build cannot run them), while Studio still resolves them when a workflow already uses one.
+      Keep the two files identical apart from those flags: PostQuantumDesignTimeTests.MetadataFiles_DifferOnlyInPostQuantumBrowsableFlags checks it. -->
+ <EmbeddedResource Condition=" '$(TargetFramework)' != '$(CryptographyNet10Framework)' " Include="Resources\ActivitiesMetadataNet8.json" LogicalName="$(RootNamespace).Resources.ActivitiesMetadata.json" />
+ <EmbeddedResource Condition=" '$(TargetFramework)' == '$(CryptographyNet10Framework)' " Include="Resources\ActivitiesMetadata.json" LogicalName="$(RootNamespace).Resources.ActivitiesMetadata.json" />
  <EmbeddedResource Include="Resources\Icons\Cryptography.svg" />
  <EmbeddedResource Include="Resources\Icons\Decrypt_file.svg" />
  <EmbeddedResource Include="Resources\Icons\Decrypt_text.svg" />

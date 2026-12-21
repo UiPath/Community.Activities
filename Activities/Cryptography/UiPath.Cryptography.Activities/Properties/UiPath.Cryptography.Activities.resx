@@ -203,7 +203,7 @@
     <value>Public key file</value>
   </data>
   <data name="Activity_EncryptText_Property_PublicKeyFile_Description" xml:space="preserve">
-    <value>The recipient's PGP public key, supplied as a file resource (e.g. from the project resources or Storage Bucket).</value>
+    <value>The recipient's PGP or ML-KEM public key, supplied as a file resource (e.g. from the project resources or Storage Bucket).</value>
   </data>
   <data name="Activity_DecryptText_Property_PublicKeyFile_Name" xml:space="preserve">
     <value>Public key file</value>
@@ -215,7 +215,7 @@
     <value>Public key file</value>
   </data>
   <data name="Activity_EncryptFile_Property_PublicKeyFile_Description" xml:space="preserve">
-    <value>The recipient's PGP public key, supplied as a file resource (e.g. from the project resources or Storage Bucket).</value>
+    <value>The recipient's PGP or ML-KEM public key, supplied as a file resource (e.g. from the project resources or Storage Bucket).</value>
   </data>
   <data name="Activity_DecryptFile_Property_PublicKeyFile_Name" xml:space="preserve">
     <value>Public key file</value>
@@ -239,13 +239,13 @@
     <value>Private key file</value>
   </data>
   <data name="Activity_DecryptText_Property_PrivateKeyFile_Description" xml:space="preserve">
-    <value>Your own PGP private key, supplied as a file resource. Used to decrypt the message.</value>
+    <value>Your own PGP or ML-KEM private key, supplied as a file resource. Used to decrypt the message.</value>
   </data>
   <data name="Activity_DecryptFile_Property_PrivateKeyFile_Name" xml:space="preserve">
     <value>Private key file</value>
   </data>
   <data name="Activity_DecryptFile_Property_PrivateKeyFile_Description" xml:space="preserve">
-    <value>Your own PGP private key, supplied as a file resource. Used to decrypt the message.</value>
+    <value>Your own PGP or ML-KEM private key, supplied as a file resource. Used to decrypt the message.</value>
   </data>
   <data name="ContinueOnErrorDisplayName" xml:space="preserve">
     <value>ContinueOnError</value>
@@ -269,7 +269,7 @@
     <comment>Activity name</comment>
   </data>
   <data name="Activity_DecryptFile_Property_Algorithm_Description" xml:space="preserve">
-    <value>A drop-down which enables you to select the decryption algorithm you want to use. The input must be in the UiPath wire format Base64(salt | IV | ciphertext); ciphertext produced by external tools is not directly compatible — see the activity documentation for the wire-format specification.</value>
+    <value>A drop-down which enables you to select the decryption algorithm you want to use. The input must be in the UiPath wire format Base64(salt | IV | ciphertext); ciphertext produced by external tools is not directly compatible. See the activity documentation for the wire-format specification. ML-KEM (post-quantum) decrypts with your ML-KEM private key and needs UiPath Robot 26.10 or later, on Windows with ML-KEM in CNG or on Linux with OpenSSL 3.5 or later.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptFile_Property_Algorithm_Name" xml:space="preserve">
@@ -341,7 +341,7 @@
     <comment>Activity Description</comment>
   </data>
   <data name="Activity_DecryptText_Property_Algorithm_Description" xml:space="preserve">
-    <value>A drop-down which enables you to select the decryption algorithm you want to use. The input must be in the UiPath wire format Base64(salt | IV | ciphertext); ciphertext produced by external tools is not directly compatible — see the activity documentation for the wire-format specification.</value>
+    <value>A drop-down which enables you to select the decryption algorithm you want to use. The input must be in the UiPath wire format Base64(salt | IV | ciphertext); ciphertext produced by external tools is not directly compatible. See the activity documentation for the wire-format specification. ML-KEM (post-quantum) decrypts with your ML-KEM private key and needs UiPath Robot 26.10 or later, on Windows with ML-KEM in CNG or on Linux with OpenSSL 3.5 or later.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptText_Property_Algorithm_Name" xml:space="preserve">
@@ -421,7 +421,7 @@
     <comment>Activity name</comment>
   </data>
   <data name="Activity_EncryptFile_Property_Algorithm_Description" xml:space="preserve">
-    <value>A drop-down which enables you to select the encryption algorithm you want to use. Ciphertext uses a UiPath-specific wire format Base64(salt | IV | ciphertext) and is not directly interoperable with external tools — see the activity documentation for the wire-format specification.</value>
+    <value>A drop-down which enables you to select the encryption algorithm you want to use. Ciphertext uses a UiPath-specific wire format Base64(salt | IV | ciphertext) and is not directly interoperable with external tools. See the activity documentation for the wire-format specification. ML-KEM (post-quantum) encrypts for the holder of an ML-KEM private key, uses its own format, and needs UiPath Robot 26.10 or later, on Windows with ML-KEM in CNG or on Linux with OpenSSL 3.5 or later.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_EncryptFile_Property_Algorithm_Name" xml:space="preserve">
@@ -517,7 +517,7 @@
     <comment>Activity name</comment>
   </data>
   <data name="Activity_EncryptText_Property_Algorithm_Description" xml:space="preserve">
-    <value>A drop-down which enables you to select the encryption algorithm you want to use. Ciphertext uses a UiPath-specific wire format Base64(salt | IV | ciphertext) and is not directly interoperable with external tools — see the activity documentation for the wire-format specification.</value>
+    <value>A drop-down which enables you to select the encryption algorithm you want to use. Ciphertext uses a UiPath-specific wire format Base64(salt | IV | ciphertext) and is not directly interoperable with external tools. See the activity documentation for the wire-format specification. ML-KEM (post-quantum) encrypts for the holder of an ML-KEM private key, uses its own format, and needs UiPath Robot 26.10 or later, on Windows with ML-KEM in CNG or on Linux with OpenSSL 3.5 or later.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_EncryptText_Property_Algorithm_Name" xml:space="preserve">
@@ -1004,7 +1004,7 @@
     <comment>Property name</comment>
   </data>
   <data name="Activity_DecryptFile_Property_PrivateKeyFilePath_Description" xml:space="preserve">
-    <value>The path to your own PGP private key file, used to decrypt the message.</value>
+    <value>The path to your own private key file, used to decrypt the message: a PGP private key, or an ML-KEM private key (PEM) when Algorithm is ML-KEM.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptFile_Property_Passphrase_Name" xml:space="preserve">
@@ -1016,11 +1016,11 @@
     <comment>Property name</comment>
   </data>
   <data name="Activity_DecryptFile_Property_PassphraseSecureString_Description" xml:space="preserve">
-    <value>The passphrase, as a secure string, that unlocks your own private key for decryption.</value>
+    <value>The passphrase, as a secure string, that unlocks your own private key for decryption. For ML-KEM, leave it empty when the private key was saved without a password.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptFile_Property_Passphrase_Description" xml:space="preserve">
-    <value>The passphrase that unlocks your own private key for decryption.</value>
+    <value>The passphrase that unlocks your own private key for decryption. For ML-KEM, leave it empty when the private key was saved without a password.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptFile_Property_VerifySignature_Name" xml:space="preserve">
@@ -1044,7 +1044,7 @@
     <comment>Property name</comment>
   </data>
   <data name="Activity_DecryptText_Property_PrivateKeyFilePath_Description" xml:space="preserve">
-    <value>The path to your own PGP private key file, used to decrypt the message.</value>
+    <value>The path to your own private key file, used to decrypt the message: a PGP private key, or an ML-KEM private key (PEM) when Algorithm is ML-KEM.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptText_Property_Passphrase_Name" xml:space="preserve">
@@ -1056,11 +1056,11 @@
     <comment>Property name</comment>
   </data>
   <data name="Activity_DecryptText_Property_PassphraseSecureString_Description" xml:space="preserve">
-    <value>The passphrase, as a secure string, that unlocks your own private key for decryption.</value>
+    <value>The passphrase, as a secure string, that unlocks your own private key for decryption. For ML-KEM, leave it empty when the private key was saved without a password.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptText_Property_Passphrase_Description" xml:space="preserve">
-    <value>The passphrase that unlocks your own private key for decryption.</value>
+    <value>The passphrase that unlocks your own private key for decryption. For ML-KEM, leave it empty when the private key was saved without a password.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_DecryptText_Property_VerifySignature_Name" xml:space="preserve">
@@ -1084,7 +1084,7 @@
     <comment>Property name</comment>
   </data>
   <data name="Activity_EncryptFile_Property_PublicKeyFilePath_Description" xml:space="preserve">
-    <value>The path to the recipient's PGP public key file. The recipient is the person who will be able to decrypt the output.</value>
+    <value>The path to the recipient's public key file: a PGP public key, or an ML-KEM public key (PEM) when Algorithm is ML-KEM. The recipient is the person who will be able to decrypt the output.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_EncryptFile_Property_SignData_Name" xml:space="preserve">
@@ -1124,7 +1124,7 @@
     <comment>Property name</comment>
   </data>
   <data name="Activity_EncryptText_Property_PublicKeyFilePath_Description" xml:space="preserve">
-    <value>The path to the recipient's PGP public key file. The recipient is the person who will be able to decrypt the output.</value>
+    <value>The path to the recipient's public key file: a PGP public key, or an ML-KEM public key (PEM) when Algorithm is ML-KEM. The recipient is the person who will be able to decrypt the output.</value>
     <comment>Property description</comment>
   </data>
   <data name="Activity_EncryptText_Property_SignData_Name" xml:space="preserve">
@@ -1676,4 +1676,286 @@ WARNING: Never reuse the same (Key, IV) pair — it breaks confidentiality, and 
     <comment>Dynamic display name when Format = OpenSslEnc</comment>
   </data>
 
+  <data name="Activity_PostQuantumGenerateKeys_Name" xml:space="preserve">
+    <value>Generate Post-Quantum Key Pair</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Description" xml:space="preserve">
+    <value>Creates an ML-KEM key pair for encryption or an ML-DSA key pair for signing, and saves the public and private keys as PEM files. Needs UiPath Robot 26.10 or later, on Windows with ML-KEM and ML-DSA in CNG or on Linux with OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_Algorithm_Name" xml:space="preserve">
+    <value>Algorithm</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_Algorithm_Description" xml:space="preserve">
+    <value>The key type and parameter set. ML-KEM keys encrypt (Encrypt Text and Encrypt File with ML-KEM); ML-DSA keys sign. ML-KEM-1024 and ML-DSA-87 meet CNSA 2.0.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PublicKeyFilePath_Name" xml:space="preserve">
+    <value>Public key file path</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PublicKeyFilePath_Description" xml:space="preserve">
+    <value>Where to save the public key (PEM, SubjectPublicKeyInfo). Share this file with whoever encrypts for you or verifies your signatures.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PrivateKeyFilePath_Name" xml:space="preserve">
+    <value>Private key file path</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PrivateKeyFilePath_Description" xml:space="preserve">
+    <value>Where to save the private key (PEM, PKCS#8). Keep this file secret.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_Passphrase_Name" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_Passphrase_Description" xml:space="preserve">
+    <value>Optional. When set, the private key file is encrypted with this password. Leave empty to save the private key unencrypted.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PassphraseSecureString_Name" xml:space="preserve">
+    <value>Password (secure)</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PassphraseSecureString_Description" xml:space="preserve">
+    <value>Optional. The password, as a secure string, that encrypts the private key file.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_Overwrite_Name" xml:space="preserve">
+    <value>Overwrite</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_Overwrite_Description" xml:space="preserve">
+    <value>When enabled, existing key files at the given paths are replaced.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_ContinueOnError_Name" xml:space="preserve">
+    <value>Continue on error</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_ContinueOnError_Description" xml:space="preserve">
+    <value>Specifies whether the automation should continue even when the activity throws an error.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PublicKeyFile_Name" xml:space="preserve">
+    <value>Public key file</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PublicKeyFile_Description" xml:space="preserve">
+    <value>The saved public key file.</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PrivateKeyFile_Name" xml:space="preserve">
+    <value>Private key file</value>
+  </data>
+  <data name="Activity_PostQuantumGenerateKeys_Property_PrivateKeyFile_Description" xml:space="preserve">
+    <value>The saved private key file.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Name" xml:space="preserve">
+    <value>Sign Text with ML-DSA</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Description" xml:space="preserve">
+    <value>Signs a text with an ML-DSA private key and returns the detached signature as Base64 text. Needs UiPath Robot 26.10 or later, on Windows with ML-DSA in CNG or on Linux with OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_Input_Name" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_Input_Description" xml:space="preserve">
+    <value>The text to sign.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PrivateKeyFilePath_Name" xml:space="preserve">
+    <value>Private key file path</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PrivateKeyFilePath_Description" xml:space="preserve">
+    <value>The path to your ML-DSA private key file (PEM).</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PrivateKeyFile_Name" xml:space="preserve">
+    <value>Private key file</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PrivateKeyFile_Description" xml:space="preserve">
+    <value>Your ML-DSA private key (PEM), supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_Passphrase_Name" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_Passphrase_Description" xml:space="preserve">
+    <value>The password of the private key file. Leave empty when the key was saved without a password.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PassphraseSecureString_Name" xml:space="preserve">
+    <value>Password (secure)</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PassphraseSecureString_Description" xml:space="preserve">
+    <value>The password of the private key file, as a secure string.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PlaintextEncodingString_Name" xml:space="preserve">
+    <value>Text encoding</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_PlaintextEncodingString_Description" xml:space="preserve">
+    <value>The encoding that turns the text into the bytes that are signed. Verify with the same encoding. Empty means UTF-8.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_ContinueOnError_Name" xml:space="preserve">
+    <value>Continue on error</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_ContinueOnError_Description" xml:space="preserve">
+    <value>Specifies whether the automation should continue even when the activity throws an error.</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_Result_Name" xml:space="preserve">
+    <value>Signature</value>
+  </data>
+  <data name="Activity_MLDsaSignText_Property_Result_Description" xml:space="preserve">
+    <value>The detached ML-DSA signature, as Base64 text.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Name" xml:space="preserve">
+    <value>Sign File with ML-DSA</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Description" xml:space="preserve">
+    <value>Signs a file with an ML-DSA private key and saves the detached signature in a separate file. Needs UiPath Robot 26.10 or later, on Windows with ML-DSA in CNG or on Linux with OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_InputFilePath_Name" xml:space="preserve">
+    <value>File path</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_InputFilePath_Description" xml:space="preserve">
+    <value>The path to the file to sign.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_InputFile_Name" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_InputFile_Description" xml:space="preserve">
+    <value>The file to sign, supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Name" xml:space="preserve">
+    <value>Private key file path</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_PrivateKeyFilePath_Description" xml:space="preserve">
+    <value>The path to your ML-DSA private key file (PEM).</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_PrivateKeyFile_Name" xml:space="preserve">
+    <value>Private key file</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_PrivateKeyFile_Description" xml:space="preserve">
+    <value>Your ML-DSA private key (PEM), supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_Passphrase_Name" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_Passphrase_Description" xml:space="preserve">
+    <value>The password of the private key file. Leave empty when the key was saved without a password.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_PassphraseSecureString_Name" xml:space="preserve">
+    <value>Password (secure)</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_PassphraseSecureString_Description" xml:space="preserve">
+    <value>The password of the private key file, as a secure string.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_SignatureFilePath_Name" xml:space="preserve">
+    <value>Signature file path</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_SignatureFilePath_Description" xml:space="preserve">
+    <value>Where to save the signature. Empty means the input file path followed by .sig.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_Overwrite_Name" xml:space="preserve">
+    <value>Overwrite</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_Overwrite_Description" xml:space="preserve">
+    <value>When enabled, an existing signature file is replaced.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_ContinueOnError_Name" xml:space="preserve">
+    <value>Continue on error</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_ContinueOnError_Description" xml:space="preserve">
+    <value>Specifies whether the automation should continue even when the activity throws an error.</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_SignatureFile_Name" xml:space="preserve">
+    <value>Signature file</value>
+  </data>
+  <data name="Activity_MLDsaSignFile_Property_SignatureFile_Description" xml:space="preserve">
+    <value>The saved signature file. It holds the raw signature bytes.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Name" xml:space="preserve">
+    <value>Verify Text Signature with ML-DSA</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Description" xml:space="preserve">
+    <value>Checks an ML-DSA signature of a text with the signer's public key. Returns True when the signature is valid. Needs UiPath Robot 26.10 or later, on Windows with ML-DSA in CNG or on Linux with OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_Input_Name" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_Input_Description" xml:space="preserve">
+    <value>The text that was signed.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_Signature_Name" xml:space="preserve">
+    <value>Signature</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_Signature_Description" xml:space="preserve">
+    <value>The signature to check, as Base64 text (the output of Sign Text with ML-DSA).</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_PublicKeyFilePath_Name" xml:space="preserve">
+    <value>Public key file path</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_PublicKeyFilePath_Description" xml:space="preserve">
+    <value>The path to the signer's ML-DSA public key file (PEM).</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_PublicKeyFile_Name" xml:space="preserve">
+    <value>Public key file</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_PublicKeyFile_Description" xml:space="preserve">
+    <value>The signer's ML-DSA public key (PEM), supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_PlaintextEncodingString_Name" xml:space="preserve">
+    <value>Text encoding</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_PlaintextEncodingString_Description" xml:space="preserve">
+    <value>The encoding that was used when the text was signed. Empty means UTF-8.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_ContinueOnError_Name" xml:space="preserve">
+    <value>Continue on error</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_ContinueOnError_Description" xml:space="preserve">
+    <value>Specifies whether the automation should continue even when the activity throws an error. On an error the result is False.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_Result_Name" xml:space="preserve">
+    <value>Is valid</value>
+  </data>
+  <data name="Activity_MLDsaVerifyText_Property_Result_Description" xml:space="preserve">
+    <value>True when the signature is valid for the text and the public key.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Name" xml:space="preserve">
+    <value>Verify File Signature with ML-DSA</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Description" xml:space="preserve">
+    <value>Checks a detached ML-DSA signature file with the signer's public key. Returns True when the signature is valid. Needs UiPath Robot 26.10 or later, on Windows with ML-DSA in CNG or on Linux with OpenSSL 3.5 or later.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_InputFilePath_Name" xml:space="preserve">
+    <value>File path</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_InputFilePath_Description" xml:space="preserve">
+    <value>The path to the file that was signed.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_InputFile_Name" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_InputFile_Description" xml:space="preserve">
+    <value>The file that was signed, supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_SignatureFilePath_Name" xml:space="preserve">
+    <value>Signature file path</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_SignatureFilePath_Description" xml:space="preserve">
+    <value>The path to the signature file (raw signature bytes, as saved by Sign File with ML-DSA).</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_SignatureFile_Name" xml:space="preserve">
+    <value>Signature file</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_SignatureFile_Description" xml:space="preserve">
+    <value>The signature file, supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_PublicKeyFilePath_Name" xml:space="preserve">
+    <value>Public key file path</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_PublicKeyFilePath_Description" xml:space="preserve">
+    <value>The path to the signer's ML-DSA public key file (PEM).</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_PublicKeyFile_Name" xml:space="preserve">
+    <value>Public key file</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_PublicKeyFile_Description" xml:space="preserve">
+    <value>The signer's ML-DSA public key (PEM), supplied as a file resource.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_ContinueOnError_Name" xml:space="preserve">
+    <value>Continue on error</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_ContinueOnError_Description" xml:space="preserve">
+    <value>Specifies whether the automation should continue even when the activity throws an error. On an error the result is False.</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_Result_Name" xml:space="preserve">
+    <value>Is valid</value>
+  </data>
+  <data name="Activity_MLDsaVerifyFile_Property_Result_Description" xml:space="preserve">
+    <value>True when the signature is valid for the file and the public key.</value>
+  </data>
 </root>

@@ -7,6 +7,7 @@ using System.Net;
 using System.Security;
 using System.Text;
 using UiPath.Cryptography.Activities.Helpers;
+using UiPath.Cryptography.Activities.PostQuantum;
 using UiPath.Cryptography.Activities.Properties;
 using UiPath.Cryptography.Enums;
 using UiPath.Platform.ResourceHandling;
@@ -171,7 +172,7 @@ namespace UiPath.Cryptography.Activities
                 metadata.AddValidationError(new ValidationError(Resources.ChaCha20Poly1305NotSupported, isWarning: true, nameof(Algorithm)));
             }
 
-            if (Iv != null && Format == SymmetricWireFormat.Raw && Algorithm != EncryptionAlgorithm.PGP)
+            if (Iv != null && Format == SymmetricWireFormat.Raw && Algorithm != EncryptionAlgorithm.PGP && Algorithm != EncryptionAlgorithm.MLKem)
             {
                 metadata.AddValidationError(new ValidationError(Resources.Iv_NonceReuseWarning, isWarning: true, nameof(Iv)));
             }
@@ -191,9 +192,12 @@ namespace UiPath.Cryptography.Activities
                 if (string.IsNullOrWhiteSpace(input))
                     throw new ArgumentNullException(Resources.InputStringDisplayName);
 
-                result = Algorithm == EncryptionAlgorithm.PGP
-                    ? ExecutePgpEncrypt(context, input)
-                    : ExecuteSymmetricEncrypt(context, input);
+                result = Algorithm switch
+                {
+                    EncryptionAlgorithm.PGP => ExecutePgpEncrypt(context, input),
+                    EncryptionAlgorithm.MLKem => ExecuteMLKemEncrypt(context, input),
+                    _ => ExecuteSymmetricEncrypt(context, input),
+                };
 
 #if ENABLE_DEFAULT_TELEMETRY
                 telemetryOperation.Send();
@@ -239,6 +243,17 @@ namespace UiPath.Cryptography.Activities
                 publicKeyFilePath, privateKeyFilePath, passphraseString, SignData,
                 (pubStream, privStream, pass) =>
                     CryptographyHelper.PgpEncryptText(input, pubStream, privStream, pass, SignData));
+        }
+
+        private string ExecuteMLKemEncrypt(CodeActivityContext context, string input)
+        {
+            PostQuantumHelper.EnsureMLKemSupported();
+
+            var publicKeyPem = PostQuantumFileHelper.ReadKeyPem(
+                PublicKeyFilePath.Get(context), PublicKeyFile?.Get(context), Resources.Activity_EncryptText_Property_PublicKeyFilePath_Name);
+            var plaintextEncoding = EncodingHelpers.KeyEncodingOrString(PlaintextEncoding.Get(context), PlaintextEncodingString.Get(context)) ?? System.Text.Encoding.UTF8;
+
+            return Convert.ToBase64String(PostQuantumHelper.MLKemEncrypt(plaintextEncoding.GetBytes(input), publicKeyPem));
         }
 
         private string ExecuteSymmetricEncrypt(CodeActivityContext context, string input)

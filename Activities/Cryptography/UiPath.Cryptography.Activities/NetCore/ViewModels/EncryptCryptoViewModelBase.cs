@@ -3,6 +3,7 @@ using System.Activities;
 using System.Activities.DesignViewModels;
 using System.Activities.ViewModels;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Security;
@@ -24,6 +25,7 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
     public abstract class EncryptCryptoViewModelBase : DesignPropertiesViewModel
     {
         private readonly DataSource<string> _encodingDataSource;
+        private DataSource<EncryptionAlgorithm> _algorithmDataSource;
         private readonly PairedInputToggle<string, SecureString> _keyToggle;
         private readonly PairedInputToggle<string, SecureString> _passphraseToggle;
         private readonly PairedInputToggle<string, IResource> _publicKeyFileToggle;
@@ -38,7 +40,7 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
                 Resources.MenuAction_UseKey,
                 Resources.MenuAction_UseSecureKey)
             {
-                SwitchGuard = () => Algorithm.Value == EncryptionAlgorithm.PGP,
+                SwitchGuard = () => UsesKeyFiles,
                 AfterSwitch = ApplyKeyInputVisibility,
             };
 
@@ -68,6 +70,11 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
         }
 
         public DesignProperty<EncryptionAlgorithm> Algorithm { get; set; } = new DesignProperty<EncryptionAlgorithm>();
+
+        /// <summary>
+        /// True for the public key algorithms (PGP and ML-KEM), which read key files instead of the Key input.
+        /// </summary>
+        private bool UsesKeyFiles => Algorithm.Value == EncryptionAlgorithm.PGP || Algorithm.Value == EncryptionAlgorithm.MLKem;
         public DesignInArgument<string> Key { get; set; } = new DesignInArgument<string>();
         public DesignInArgument<SecureString> KeySecureString { get; set; } = new DesignInArgument<SecureString>();
         public DesignInArgument<string> KeyEncodingString { get; set; } = new() { Name = nameof(KeyEncodingString) };
@@ -100,17 +107,8 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
             Algorithm.IsRequired = true;
             Algorithm.OrderIndex = orderIndex++;
             Algorithm.Category = Resources.Input;
-            Algorithm.DataSource = DataSourceHelper.ForEnum(
-                // Usable (alphabetical):
-                EncryptionAlgorithm.AESGCM,
-                EncryptionAlgorithm.ChaCha20Poly1305,
-                EncryptionAlgorithm.PGP,
-                // Deprecated (alphabetical):
-                EncryptionAlgorithm.AES,
-                EncryptionAlgorithm.DES,
-                EncryptionAlgorithm.RC2,
-                EncryptionAlgorithm.Rijndael,
-                EncryptionAlgorithm.TripleDES);
+            _algorithmDataSource = DataSourceHelper.ForEnum(EncryptionAlgorithmChoices.For(Algorithm.Value));
+            Algorithm.DataSource = _algorithmDataSource;
             Algorithm.Widget = new DefaultWidget { Type = ViewModelWidgetType.Dropdown };
 
             DeprecatedWarning.IsPrincipal = true;
@@ -291,23 +289,24 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
         private void ApplyKeyInputVisibility()
         {
             bool useSecure = _keyToggle.UseSecondary;
-            bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
-            Key.IsVisible = !isPgp && !useSecure;
-            Key.IsRequired = !isPgp && !useSecure;
-            KeySecureString.IsVisible = !isPgp && useSecure;
-            KeySecureString.IsRequired = !isPgp && useSecure;
+            bool usesKeyFiles = UsesKeyFiles;
+            Key.IsVisible = !usesKeyFiles && !useSecure;
+            Key.IsRequired = !usesKeyFiles && !useSecure;
+            KeySecureString.IsVisible = !usesKeyFiles && useSecure;
+            KeySecureString.IsRequired = !usesKeyFiles && useSecure;
         }
 
         private void ApplyPublicKeyVisibility()
         {
-            bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
+            // The recipient's public key is required to encrypt whenever Algorithm is PGP or ML-KEM.
+            bool active = UsesKeyFiles;
             bool useResource = _publicKeyFileToggle.UseSecondary;
-            PublicKeyFilePath.IsVisible = isPgp && !useResource;
-            PublicKeyFilePath.IsRequired = isPgp && !useResource;
-            PublicKeyFile.IsVisible = isPgp && useResource;
-            PublicKeyFile.IsRequired = isPgp && useResource;
-            PublicKeyFilePath.IsPrincipal = isPgp;
-            PublicKeyFile.IsPrincipal = isPgp;
+            PublicKeyFilePath.IsVisible = active && !useResource;
+            PublicKeyFilePath.IsRequired = active && !useResource;
+            PublicKeyFile.IsVisible = active && useResource;
+            PublicKeyFile.IsRequired = active && useResource;
+            PublicKeyFilePath.IsPrincipal = active;
+            PublicKeyFile.IsPrincipal = active;
         }
 
         private void ApplyPrivateKeyVisibility()
@@ -351,12 +350,28 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
             RegisterDependency(Format, nameof(Format.Value), nameof(Format));
         }
 
-        private void AlgorithmChanged_Action()
+        /// <summary>
+        /// A loaded workflow's value is applied before InitializeModel builds the list, so the list already holds it.
+        /// RefreshAsync (undo, an edit made elsewhere) can apply ML-KEM later in the net8.0 build, which leaves it out
+        /// of the list. Then add it back, so the selection shows and can be changed. A new data source is assigned
+        /// because the designer is notified of a change to the property, not of a change inside its data source.
+        /// </summary>
+        private void KeepCurrentAlgorithmListed()
         {
+            if (_algorithmDataSource != null && !_algorithmDataSource.Data.Contains(Algorithm.Value))
+            {
+                _algorithmDataSource = DataSourceHelper.ForEnum(EncryptionAlgorithmChoices.For(Algorithm.Value));
+                Algorithm.DataSource = _algorithmDataSource;
+            }
+        }
+
+        internal void AlgorithmChanged_Action()
+        {
+            KeepCurrentAlgorithmListed();
             UpdateDeprecatedAlgorithmWarning();
 
             bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
-            KeyEncodingString.IsVisible = !isPgp;
+            KeyEncodingString.IsVisible = !UsesKeyFiles;
 
             ApplyKeyInputVisibility();
             ApplyPublicKeyVisibility();
@@ -417,16 +432,16 @@ namespace UiPath.Cryptography.Activities.NetCore.ViewModels
 
         private void ApplyInteropVisibility()
         {
-            bool isPgp = Algorithm.Value == EncryptionAlgorithm.PGP;
+            bool usesKeyFiles = UsesKeyFiles;
             bool isRaw = Format.Value == SymmetricWireFormat.Raw;
             bool isOwasp2026OrOpenSsl = Format.Value == SymmetricWireFormat.Owasp2026 || Format.Value == SymmetricWireFormat.OpenSslEnc;
             bool isOpenSslAes = Format.Value == SymmetricWireFormat.OpenSslEnc && Algorithm.Value == EncryptionAlgorithm.AES;
 
-            Format.IsVisible = !isPgp;
-            KeyFormat.IsVisible = !isPgp && isRaw;
-            Iv.IsVisible = !isPgp && isRaw;
-            KdfIterations.IsVisible = !isPgp && isOwasp2026OrOpenSsl;
-            AesKeySize.IsVisible = !isPgp && isOpenSslAes;
+            Format.IsVisible = !usesKeyFiles;
+            KeyFormat.IsVisible = !usesKeyFiles && isRaw;
+            Iv.IsVisible = !usesKeyFiles && isRaw;
+            KdfIterations.IsVisible = !usesKeyFiles && isOwasp2026OrOpenSsl;
+            AesKeySize.IsVisible = !usesKeyFiles && isOpenSslAes;
 
             // Surface the underlying KDF in the visible label so the iteration count's effect is unambiguous.
             if (KdfIterations.IsVisible)

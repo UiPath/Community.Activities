@@ -100,6 +100,56 @@
       "IconKey": "PGP_verify.svg",
       "ViewModelType": "UiPath.Cryptography.Activities.NetCore.ViewModels.PgpVerifyViewModel",
       "Properties": []
+    },
+    {
+      "FullName": "UiPath.Cryptography.Activities.PostQuantumGenerateKeys",
+      "ShortName": "PostQuantumGenerateKeys",
+      "DisplayNameKey": "Activity_PostQuantumGenerateKeys_Name",
+      "DisplayNameAliasKeys": ["ActivitySynonymCryptography"],
+      "DescriptionKey": "Activity_PostQuantumGenerateKeys_Description",
+      "IconKey": "PGP_generate_keys.svg",
+      "ViewModelType": "UiPath.Cryptography.Activities.NetCore.ViewModels.PostQuantumGenerateKeysViewModel",
+      "Properties": []
+    },
+    {
+      "FullName": "UiPath.Cryptography.Activities.MLDsaSignText",
+      "ShortName": "MLDsaSignText",
+      "DisplayNameKey": "Activity_MLDsaSignText_Name",
+      "DisplayNameAliasKeys": ["ActivitySynonymCryptography"],
+      "DescriptionKey": "Activity_MLDsaSignText_Description",
+      "IconKey": "PGP_sign_file.svg",
+      "ViewModelType": "UiPath.Cryptography.Activities.NetCore.ViewModels.MLDsaSignTextViewModel",
+      "Properties": []
+    },
+    {
+      "FullName": "UiPath.Cryptography.Activities.MLDsaSignFile",
+      "ShortName": "MLDsaSignFile",
+      "DisplayNameKey": "Activity_MLDsaSignFile_Name",
+      "DisplayNameAliasKeys": ["ActivitySynonymCryptography"],
+      "DescriptionKey": "Activity_MLDsaSignFile_Description",
+      "IconKey": "PGP_sign_file.svg",
+      "ViewModelType": "UiPath.Cryptography.Activities.NetCore.ViewModels.MLDsaSignFileViewModel",
+      "Properties": []
+    },
+    {
+      "FullName": "UiPath.Cryptography.Activities.MLDsaVerifyText",
+      "ShortName": "MLDsaVerifyText",
+      "DisplayNameKey": "Activity_MLDsaVerifyText_Name",
+      "DisplayNameAliasKeys": ["ActivitySynonymCryptography"],
+      "DescriptionKey": "Activity_MLDsaVerifyText_Description",
+      "IconKey": "PGP_verify.svg",
+      "ViewModelType": "UiPath.Cryptography.Activities.NetCore.ViewModels.MLDsaVerifyTextViewModel",
+      "Properties": []
+    },
+    {
+      "FullName": "UiPath.Cryptography.Activities.MLDsaVerifyFile",
+      "ShortName": "MLDsaVerifyFile",
+      "DisplayNameKey": "Activity_MLDsaVerifyFile_Name",
+      "DisplayNameAliasKeys": ["ActivitySynonymCryptography"],
+      "DescriptionKey": "Activity_MLDsaVerifyFile_Description",
+      "IconKey": "PGP_verify.svg",
+      "ViewModelType": "UiPath.Cryptography.Activities.NetCore.ViewModels.MLDsaVerifyFileViewModel",
+      "Properties": []
     }
   ],
   "DefaultActivityColor": "#526069",

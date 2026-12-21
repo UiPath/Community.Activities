@@ -336,6 +336,52 @@ Generates an OpenPGP RSA key pair **in memory** and returns both halves as a mat
 
 ---
 
+## Post-Quantum: ML-KEM Encryption
+
+Encrypts for the holder of an ML-KEM private key (FIPS 203). ML-KEM encapsulation against the recipient's public key gives a fresh shared secret, HKDF-SHA256 turns it into an AES-256-GCM key, and the output uses the versioned UiPath ML-KEM format. That is the same format as Encrypt Text and Encrypt File with `Algorithm = MLKem`, so the activities and the coded API read each other's output. The Text forms use Base64.
+
+### `byte[] MLKemEncryptBytes(byte[] input, PostQuantumPublicKey recipient)`
+### `string MLKemEncryptText(string input, PostQuantumPublicKey recipient, Encoding encoding = null)`
+### `void MLKemEncryptFile(string inputPath, string outputPath, PostQuantumPublicKey recipient, bool overwrite = false)`
+### `byte[] MLKemDecryptBytes(byte[] input, PostQuantumPrivateKey recipient)`
+### `string MLKemDecryptText(string input, PostQuantumPrivateKey recipient, Encoding encoding = null)`
+### `void MLKemDecryptFile(string inputPath, string outputPath, PostQuantumPrivateKey recipient, bool overwrite = false)`
+
+Decryption throws a `CryptographicException` with an error code when the input is not an ML-KEM message, uses an unknown format version, was encrypted for a key of another parameter set, or does not decrypt (wrong private key or changed message).
+
+## Post-Quantum: ML-DSA Signatures
+
+Detached ML-DSA signatures (FIPS 204, pure mode, empty context). The Text forms carry the signature as Base64; the File forms write and read the raw signature bytes.
+
+### `byte[] MLDsaSignBytes(byte[] input, PostQuantumPrivateKey signer)`
+### `string MLDsaSignText(string input, PostQuantumPrivateKey signer, Encoding encoding = null)`
+### `void MLDsaSignFile(string inputPath, string signaturePath, PostQuantumPrivateKey signer, bool overwrite = false)`
+### `bool MLDsaVerifyBytes(byte[] input, byte[] signature, PostQuantumPublicKey verifier)`
+### `bool MLDsaVerifyText(string input, string signature, PostQuantumPublicKey verifier, Encoding encoding = null)`
+### `bool MLDsaVerifyFile(string inputPath, string signaturePath, PostQuantumPublicKey verifier)`
+
+The verify methods return `false` for a changed input, another signer's key, or a signature of the wrong length (or, for Text, one that is not Base64).
+
+## Post-Quantum: Key Material and Key-Pair Generation
+
+### `PostQuantumKeyPair PostQuantumGenerateKeys(PostQuantumKeyAlgorithm algorithm = PostQuantumKeyAlgorithm.MLKem1024, string password = null)`
+
+Generates an ML-KEM or ML-DSA key pair in memory. With a password, the private key PEM is encrypted (PBKDF2-HMAC-SHA256, AES-256-CBC) and the password is bound to the returned private key. Deconstruct with `var (publicKey, privateKey) = pair;` and persist with `Save(path)`.
+
+`PostQuantumPublicKey` holds a `PUBLIC KEY` PEM (`FromPem(pem)`, `FromFilePath(path)`, `Pem`, `Save(path, overwrite)`). `PostQuantumPrivateKey` holds a `PRIVATE KEY` or `ENCRYPTED PRIVATE KEY` PEM plus its optional password (`FromPem(pem, password)`, `FromFilePath(path, password)` with `string` or `SecureString` passwords, `Pem`, `Save`, `Dispose`). Keys are parsed when an operation uses them; a key of the wrong type fails there with an "invalid key" error.
+
+### Requirements
+
+The post-quantum methods run in the operating system's crypto library through .NET's inbox `MLKem` and `MLDsa` classes, which only the package's .NET 10 build has.
+
+- Production jobs on UiPath Robot 26.10 or later get the .NET 10 build whatever the project's .NET version. For Studio Run/Debug and remote debugging, set the project to .NET 10: the remote debugging agent loads the build that matches the project's .NET version, and Studio restores packages the same way.
+- With the .NET 8 build (Robot 25.10 and older, or a .NET 8 project run from Studio or on a remote robot) every post-quantum method throws `PlatformNotSupportedException` with error code `Cryptography.PostQuantum.Sys.RequiresNet10`.
+- The operating system must provide the algorithm: Windows with ML-KEM and ML-DSA in its CNG crypto library (checked on Windows 11 build 26200; which other Windows versions and builds provide it is not verified here), or Linux with OpenSSL 3.5 or later. The UiPath Robot 26.10 container image ships OpenSSL 3.0.13, so it is not supported. macOS is not tested. Otherwise the method throws `PlatformNotSupportedException` with error code `Cryptography.PostQuantum.Sys.AlgorithmNotSupported` and a message that names the requirement (on Linux, with the OpenSSL version found).
+
+Both checks run after the null checks on the arguments and before a method reads keys or files or writes output. The methods are allowed in FIPS mode.
+
+---
+
 ## Enum Reference
 
 ### `EncryptionAlgorithm`
@@ -352,6 +398,18 @@ Used by `EncryptBytes`/`EncryptText`/`EncryptFile` and `DecryptBytes`/`DecryptTe
 | `TripleDES` | 3DES in CBC mode. **`[Obsolete]` — weak; avoid.** |
 | `RC2` | RC2 in CBC mode. **`[Obsolete]` — weak; avoid.** |
 | `PGP` | Reserved. Use the dedicated `PgpEncrypt*`/`PgpDecrypt*` methods instead. |
+| `MLKem` | Reserved. Use the dedicated `MLKemEncrypt*`/`MLKemDecrypt*` methods instead; the symmetric methods refuse it. |
+
+### `PostQuantumKeyAlgorithm`
+
+Used by `PostQuantumGenerateKeys`.
+
+| Value | Notes |
+|-------|-------|
+| `MLKem768` | ML-KEM-768, for encryption. |
+| `MLKem1024` | ML-KEM-1024, for encryption. Default; required by CNSA 2.0. |
+| `MLDsa65` | ML-DSA-65, for signing. |
+| `MLDsa87` | ML-DSA-87, for signing. Required by CNSA 2.0. |
 
 ### `SymmetricWireFormat`
 

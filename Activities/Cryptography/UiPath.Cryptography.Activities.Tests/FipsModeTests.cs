@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using UiPath.Cryptography.Activities.Tests.PostQuantum;
+using UiPath.Cryptography.Enums;
 using UiPath.Shared.Fips;
 using Xunit;
 
@@ -195,6 +197,55 @@ namespace UiPath.Cryptography.Activities.Tests
                 Assert.False(string.IsNullOrEmpty((string)result[nameof(EncryptText.Result)]));
             }
         }
+
+        [Fact]
+        public void PostQuantumAlgorithms_AreFipsCompliant()
+        {
+            Assert.True(CryptographyHelper.IsFipsCompliant(EncryptionAlgorithm.MLKem));
+            foreach (PostQuantumKeyAlgorithm algorithm in Enum.GetValues<PostQuantumKeyAlgorithm>())
+            {
+                Assert.True(CryptographyHelper.IsFipsCompliant(algorithm), algorithm.ToString());
+            }
+        }
+
+        [Fact]
+        public void FipsMode_MLKemEncryptTextAndDecryptText_Work() => PostQuantumTestSupport.RunWithMLKem(() =>
+        {
+            using var folder = new TempFolder();
+            var keys = PostQuantumTestSupport.GenerateKeys(PostQuantumKeyAlgorithm.MLKem1024);
+            var publicKeyPath = folder.WriteText("pub.pem", keys.PublicKeyPem);
+            var privateKeyPath = folder.WriteText("priv.pem", keys.PrivateKeyPem);
+
+            using (OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                var encrypted = WorkflowInvoker.Invoke(new EncryptText
+                {
+                    Algorithm = EncryptionAlgorithm.MLKem,
+                    Input = new InArgument<string>("plaintext"),
+                    PublicKeyFilePath = new InArgument<string>(publicKeyPath),
+                });
+                var decrypted = WorkflowInvoker.Invoke(new DecryptText
+                {
+                    Algorithm = EncryptionAlgorithm.MLKem,
+                    Input = new InArgument<string>(encrypted),
+                    PrivateKeyFilePath = new InArgument<string>(privateKeyPath),
+                });
+
+                Assert.Equal("plaintext", decrypted);
+            }
+        });
+
+        [Fact]
+        public void FipsMode_MLDsaKeyGenerationSignAndVerify_Work() => PostQuantumTestSupport.RunWithMLDsa(() =>
+        {
+            using (OperatingSystemFipsMode.OverrideForTests(true))
+            {
+                var keys = PostQuantumTestSupport.GenerateKeys(PostQuantumKeyAlgorithm.MLDsa87, "pw");
+                var signature = PostQuantumHelper.MLDsaSign(Plaintext, keys.PrivateKeyPem, "pw");
+
+                Assert.True(PostQuantumHelper.MLDsaVerify(Plaintext, signature, keys.PublicKeyPem));
+            }
+        });
 
         private static void AssertRefused(object algorithm, Action call)
         {

@@ -2,12 +2,14 @@
 
 `UiPath.Cryptography.Activities.DecryptText`
 
-Decrypts a text string using a symmetric algorithm, or using PGP with a private key. Returns the plaintext string.
+Decrypts a text string using a symmetric algorithm, or using PGP or ML-KEM (post-quantum) with a private key. Returns the plaintext string.
 
 **Package:** `UiPath.Cryptography.Activities`
 **Category:** Cryptography
 
 > **FIPS mode.** When the operating system is in FIPS mode, the algorithms that are not FIPS approved (`DES`, `TripleDES`, `RC2`, `Rijndael`, `ChaCha20Poly1305` and `PGP`) fail at run time with an error that says the operating system is in FIPS mode. Use `AESGCM` or `AES`. See the [overview](../overview.md#fips-mode).
+
+> **Requirements.** ML-KEM runs in production jobs on UiPath Robot 26.10 or later, whatever the project's .NET version. To run or debug the project from Studio or on a remote robot, set the project to .NET 10. Robot 25.10 and older are not supported. The operating system's crypto library must provide it: Windows with ML-KEM in its CNG crypto library (checked on Windows 11 build 26200; which other Windows versions and builds provide it is not verified here), or Linux with OpenSSL 3.5 or later. The UiPath Robot 26.10 container image ships OpenSSL 3.0.13, so it is not supported. macOS is not tested. Where a requirement is not met, the activity fails before it writes any output, with an error that names the requirement. Studio and Studio Web offer ML-KEM only in a .NET 10 project. In a .NET 8 project it is left out of the Algorithm list, but a workflow that already uses it still shows it and can be edited. Studio Web needs a .NET 10 project, where the environment supports them. Studio Web cloud robots may not support ML-KEM. ML-KEM is allowed in FIPS mode. See [Post-quantum algorithms](../overview.md#post-quantum-algorithms).
 
 ## Properties
 
@@ -25,9 +27,9 @@ Decrypts a text string using a symmetric algorithm, or using PGP with a private 
 | `KeyFormat` | Key bytes format | Property | `KeyBytesFormat` |  | `Encoded` | How the `Key` string is interpreted. `Hex` or `Base64` are required when `Format = Raw`. Symmetric algorithms only. |
 | `KdfIterations` | KDF iterations | InArgument | `int` |  | `0` | PBKDF2 iteration count. Must match the value used at encrypt time. `0` uses the format's OWASP-recommended default. Rejected for `Classic` and `Raw`. |
 | `AesKeySize` | AES key size | Property | `AesKeySize` |  | `Aes256` | AES key size in bits used to encrypt the input. Applies only when `Algorithm = AES` and `Format = OpenSslEnc`; ignored otherwise. Must match the key size the producer used (e.g. `openssl enc -aes-128-cbc` / `-aes-192-cbc` / `-aes-256-cbc`). Not stored in the wire format — encrypt and decrypt sides must use matching values. |
-| `PrivateKeyFilePath` | Private key file path | InArgument | `string` | Conditional |  | Path to your PGP private key file. Required when `Algorithm = PGP`. Paired with a hidden `IResource` alternative (`PrivateKeyFile`) selectable via a designer menu action. |
-| `Passphrase` | Passphrase | InArgument | `string` | Conditional |  | Passphrase that unlocks the private key. Provide either `Passphrase` or `PassphraseSecureString`. PGP only. |
-| `PassphraseSecureString` | Passphrase (secure) | InArgument | `SecureString` | Conditional |  | Secure-string variant of the passphrase. PGP only. |
+| `PrivateKeyFilePath` | Private key file path | InArgument | `string` | Conditional |  | Path to your private key file: a PGP private key, or an ML-KEM private key (PEM) when `Algorithm = MLKem`. Required for both. Paired with a hidden `IResource` alternative (`PrivateKeyFile`) selectable via a designer menu action. |
+| `Passphrase` | Passphrase | InArgument | `string` | Conditional |  | Passphrase that unlocks the private key. Provide either `Passphrase` or `PassphraseSecureString`. Required for PGP. For ML-KEM, needed only when the private key file is encrypted (`ENCRYPTED PRIVATE KEY`). |
+| `PassphraseSecureString` | Passphrase (secure) | InArgument | `SecureString` | Conditional |  | Secure-string variant of the passphrase. Required for PGP; for ML-KEM only with an encrypted key file. |
 | `PublicKeyFilePath` | Public key file path | InArgument | `string` | Conditional |  | Path to the signer's PGP public key file. Required only when `VerifySignature = True`. Paired with a hidden `IResource` alternative (`PublicKeyFile`) selectable via a designer menu action. |
 
 ### Configuration
@@ -55,6 +57,11 @@ The activity has two modes selected by `Algorithm`:
 - For `OpenSslEnc` with `Algorithm = AES`: set `AesKeySize` to the same value used at encrypt time (also not carried in the wire format).
 - For `Raw`: set `KeyFormat = Hex` or `Base64` and supply the same raw key bytes used at encrypt time.
 
+**ML-KEM** (`Algorithm = MLKem`, post-quantum):
+- Provide the ML-KEM output (`Input`) and `PrivateKeyFilePath` (or `PrivateKeyFile`): the ML-KEM private key in PEM format that matches the public key used to encrypt. Add `Passphrase` only when the key file is encrypted.
+- The activity fails with a specific error when the input is not an ML-KEM message, was made by a newer format version, was encrypted for a key of another parameter set, or does not decrypt (wrong private key or changed message).
+- Symmetric and PGP verification properties are ignored.
+
 **PGP mode** (`Algorithm = PGP`):
 - Provide `Input`, `PrivateKeyFilePath`, and exactly one of `Passphrase` / `PassphraseSecureString`.
 - Set `VerifySignature = True` and provide `PublicKeyFilePath` to additionally verify the embedded signature.
@@ -64,7 +71,7 @@ The default symmetric format (`Classic`) is UiPath-specific (`salt(8) || IV || c
 
 ### Enum Reference
 
-**`EncryptionAlgorithm`**: `AESGCM`, `ChaCha20Poly1305`, `PGP`, `AES` *(deprecated)*, `DES` *(deprecated)*, `RC2` *(deprecated)*, `Rijndael` *(deprecated)*, `TripleDES` *(deprecated)*.
+**`EncryptionAlgorithm`**: `AESGCM`, `ChaCha20Poly1305`, `MLKem` (post-quantum), `PGP`, `AES` *(deprecated)*, `DES` *(deprecated)*, `RC2` *(deprecated)*, `Rijndael` *(deprecated)*, `TripleDES` *(deprecated)*.
 
 **`SymmetricWireFormat`**: `Classic` (default), `Owasp2026`, `Raw`, `OpenSslEnc`.
 
@@ -104,6 +111,17 @@ Symmetric decrypt — `OpenSslEnc` (input produced by `openssl enc -pbkdf2 -iter
                 Format="OpenSslEnc"
                 Input="[ciphertextBase64]"
                 Key="[passphrase]"
+                Result="[plaintext]" />
+```
+
+ML-KEM decrypt (post-quantum):
+
+```xml
+<ui:DecryptText DisplayName="Decrypt Text (ML-KEM)"
+                Algorithm="MLKem"
+                Input="[mlkemCiphertextBase64]"
+                PrivateKeyFilePath="C:\keys\mlkem_private.pem"
+                Passphrase="[keyPassword]"
                 Result="[plaintext]" />
 ```
 
