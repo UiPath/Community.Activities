@@ -62,7 +62,7 @@ The activity has two modes selected by `Algorithm`:
 - PGP properties (`PublicKeyFilePath`, `PrivateKeyFilePath`, `Passphrase`, `SignData`) are ignored.
 
 **ML-KEM** (`Algorithm = MLKem`, post-quantum):
-- Provide `Input` and `PublicKeyFilePath` (or `PublicKeyFile`): the recipient's ML-KEM-768 or ML-KEM-1024 public key in PEM format, for example from [Generate Post-Quantum Key Pair](PostQuantumGenerateKeys.md). The key decides the parameter set.
+- Provide `InputFilePath` (or `InputFile`) and `PublicKeyFilePath` (or `PublicKeyFile`): the recipient's ML-KEM-768 or ML-KEM-1024 public key in PEM format, for example from [Generate Post-Quantum Key Pair](PostQuantumGenerateKeys.md). The key decides the parameter set.
 - The output uses the versioned UiPath ML-KEM format (ML-KEM encapsulation, HKDF-SHA256, AES-256-GCM), described in `docs/mlkem-wire-format.md`. Only Decrypt with `Algorithm = MLKem` (or the coded API) reads it.
 - Symmetric properties (`Key`, `Format`, `KeyFormat`, `Iv`, `KdfIterations`, `AesKeySize`) and the PGP signing properties are ignored.
 

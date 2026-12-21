@@ -61,7 +61,7 @@ The activity has two modes selected by `Algorithm`:
 - PGP properties (private/public key, passphrase, `VerifySignature`) are ignored.
 
 **ML-KEM** (`Algorithm = MLKem`, post-quantum):
-- Provide the ML-KEM output (`Input`) and `PrivateKeyFilePath` (or `PrivateKeyFile`): the ML-KEM private key in PEM format that matches the public key used to encrypt. Add `Passphrase` only when the key file is encrypted.
+- Provide the ML-KEM encrypted file (`InputFilePath` or `InputFile`) and `PrivateKeyFilePath` (or `PrivateKeyFile`): the ML-KEM private key in PEM format that matches the public key used to encrypt. Add `Passphrase` only when the key file is encrypted.
 - The activity fails with a specific error when the input is not an ML-KEM message, was made by a newer format version, was encrypted for a key of another parameter set, or does not decrypt (wrong private key or changed message).
 - Symmetric and PGP verification properties are ignored.
 

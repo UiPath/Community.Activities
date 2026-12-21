@@ -114,8 +114,18 @@ namespace UiPath.Cryptography.Activities
                 var password = PostQuantumFileHelper.ResolveOptionalPassword(Passphrase.Get(context), PassphraseSecureString.Get(context));
                 var keyPair = PostQuantumHelper.GenerateKeyPair(Algorithm, password);
 
-                PostQuantumHelper.WriteKeyFile(publicKeyFilePath, keyPair.PublicKeyPem, isPrivateKey: false);
-                PostQuantumHelper.WriteKeyFile(privateKeyFilePath, keyPair.PrivateKeyPem, isPrivateKey: true);
+                PostQuantumHelper.WriteKeyFile(publicKeyFilePath, keyPair.PublicKeyPem, isPrivateKey: false, Overwrite);
+                try
+                {
+                    PostQuantumHelper.WriteKeyFile(privateKeyFilePath, keyPair.PrivateKeyPem, isPrivateKey: true, Overwrite);
+                }
+                catch when (!Overwrite)
+                {
+                    // The public key file did not exist before this run, so removing it leaves the folder as it was.
+                    // This also covers a private key path that reaches the public key file through a link.
+                    TryDelete(publicKeyFilePath);
+                    throw;
+                }
 
                 PublicKeyFile.Set(context, new CryptographyLocalItem(Path.GetFileName(publicKeyFilePath), publicKeyFilePath));
                 PrivateKeyFile.Set(context, new CryptographyLocalItem(Path.GetFileName(privateKeyFilePath), privateKeyFilePath));
@@ -131,6 +141,19 @@ namespace UiPath.Cryptography.Activities
 #endif
                 Trace.TraceError(ex.ToString());
                 if (!ContinueOnError.Get(context)) throw;
+            }
+        }
+
+        // A failed cleanup must not replace the exception that explains why the private key was not written.
+        private static void TryDelete(string path)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Trace.TraceWarning($"Could not remove '{path}' after the private key failed to write: {ex.Message}");
             }
         }
     }

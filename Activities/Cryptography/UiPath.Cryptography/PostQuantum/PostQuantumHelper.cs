@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 using UiPath.Cryptography.Enums;
@@ -97,33 +98,68 @@ namespace UiPath.Cryptography
         /// Writes a PEM key file, creating missing folders. On Linux and macOS a private key file is always readable and
         /// writable by the owner only, also when it replaces an existing file, where new files are otherwise usually
         /// readable by every user. On Windows the file inherits the permissions of its folder, or keeps those of the file
-        /// it overwrites.
+        /// it overwrites. Without <paramref name="overwrite"/> the file must not exist when it is created, so a second
+        /// path that reaches the same file through a link fails instead of replacing it.
         /// </summary>
-        public static void WriteKeyFile(string path, string pem, bool isPrivateKey)
+        public static void WriteKeyFile(string path, string pem, bool isPrivateKey, bool overwrite) =>
+            WriteFile(path, stream => WritePem(stream, pem), ownerOnly: isPrivateKey, overwrite);
+
+        /// <summary>
+        /// Writes an output file (encrypted or decrypted data, a signature), creating missing folders. Without
+        /// <paramref name="overwrite"/> the file must not exist when it is created, as for <see cref="WriteKeyFile"/>.
+        /// </summary>
+        public static void WriteOutputFile(string path, byte[] bytes, bool overwrite)
+        {
+            ArgumentNullException.ThrowIfNull(bytes);
+            WriteFile(path, stream => stream.Write(bytes), ownerOnly: false, overwrite);
+        }
+
+        private static void WriteFile(string path, Action<Stream> write, bool ownerOnly, bool overwrite)
         {
             var directory = Path.GetDirectoryName(Path.GetFullPath(path));
             Directory.CreateDirectory(directory);
 
-            if (!isPrivateKey || OperatingSystem.IsWindows())
+            try
             {
-                WritePem(path, pem, new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, Share = FileShare.None });
-                return;
-            }
+                if (!ownerOnly || OperatingSystem.IsWindows())
+                {
+                    using var stream = new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    write(stream);
+                    return;
+                }
 
-            // UnixCreateMode only applies when a file is created: overwriting an existing file in place would keep its
-            // permissions (often readable by every user) and would follow a symbolic link at the path. The key goes to a
-            // new owner-only file in the same folder instead, and the rename replaces the file or link at the path.
+                WriteOwnerOnlyFile(path, directory, write, overwrite);
+            }
+            catch (IOException) when (!overwrite && PathIsTaken(path))
+            {
+                // The callers check for an existing file first; this covers a file that a link or another writer put
+                // at the path after that check.
+                throw PostQuantumExceptionFactory.CreateOutputFileExistsError(path);
+            }
+        }
+
+        // UnixCreateMode only applies when a file is created: overwriting an existing file in place would keep its
+        // permissions (often readable by every user) and would follow a symbolic link at the path. The data goes to a
+        // new owner-only file in the same folder instead, and the rename puts it at the path, replacing the file or link
+        // there only when overwrite is on.
+        [UnsupportedOSPlatform("windows")]
+        private static void WriteOwnerOnlyFile(string path, string directory, Action<Stream> write, bool overwrite)
+        {
             var tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
             try
             {
-                WritePem(tempPath, pem, new FileStreamOptions
+                using (var stream = new FileStream(tempPath, new FileStreamOptions
                 {
                     Mode = FileMode.CreateNew,
                     Access = FileAccess.Write,
                     Share = FileShare.None,
                     UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
-                });
-                File.Move(tempPath, path, overwrite: true);
+                }))
+                {
+                    write(stream);
+                }
+
+                File.Move(tempPath, path, overwrite);
             }
             catch
             {
@@ -132,7 +168,11 @@ namespace UiPath.Cryptography
             }
         }
 
-        // A failed cleanup must not replace the exception that explains why the key was not written.
+        // A link that points nowhere still occupies the path, although File.Exists reports false for it.
+        private static bool PathIsTaken(string path) =>
+            File.Exists(path) || Directory.Exists(path) || new FileInfo(path).LinkTarget != null;
+
+        // A failed cleanup must not replace the exception that explains why the file was not written.
         private static void DeleteTemporaryFile(string path)
         {
             try
@@ -145,10 +185,9 @@ namespace UiPath.Cryptography
             }
         }
 
-        private static void WritePem(string path, string pem, FileStreamOptions options)
+        private static void WritePem(Stream stream, string pem)
         {
-            using var stream = new FileStream(path, options);
-            using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), leaveOpen: true);
             writer.Write(pem);
         }
 

@@ -370,6 +370,8 @@ Generates an ML-KEM or ML-DSA key pair in memory. With a password, the private k
 
 `PostQuantumPublicKey` holds a `PUBLIC KEY` PEM (`FromPem(pem)`, `FromFilePath(path)`, `Pem`, `Save(path, overwrite)`). `PostQuantumPrivateKey` holds a `PRIVATE KEY` or `ENCRYPTED PRIVATE KEY` PEM plus its optional password (`FromPem(pem, password)`, `FromFilePath(path, password)` with `string` or `SecureString` passwords, `Pem`, `Save`, `Dispose`). Keys are parsed when an operation uses them; a key of the wrong type fails there with an "invalid key" error.
 
+The post-quantum File methods and `Save` throw an `IOException` when the output exists and `overwrite` is `false`, also when a file appears at the path while the method runs. The check that the output differs from the input compares full paths and does not follow symbolic links, junctions or hard links, so with `overwrite: true` an output path that reaches the input through a link replaces the input.
+
 ### Requirements
 
 The post-quantum methods run in the operating system's crypto library through .NET's inbox `MLKem` and `MLDsa` classes, which only the package's .NET 10 build has.

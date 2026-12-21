@@ -22,7 +22,7 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
             using var folder = new TempFolder();
             var path = folder.File("priv.pem");
 
-            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true);
+            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true, overwrite: true);
 
             File.GetUnixFileMode(path).ShouldBe(OwnerOnly);
             File.ReadAllText(path).ShouldBe("new key");
@@ -35,7 +35,7 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
             var path = folder.WriteText("priv.pem", "old key");
             File.SetUnixFileMode(path, EveryoneCanRead);
 
-            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true);
+            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true, overwrite: true);
 
             File.GetUnixFileMode(path).ShouldBe(OwnerOnly);
             File.ReadAllText(path).ShouldBe("new key");
@@ -51,7 +51,7 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
             var path = folder.File("priv.pem");
             File.CreateSymbolicLink(path, target);
 
-            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true);
+            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true, overwrite: true);
 
             new FileInfo(path).LinkTarget.ShouldBeNull();
             File.GetUnixFileMode(path).ShouldBe(OwnerOnly);
@@ -67,20 +67,10 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
             var path = folder.File("priv.pem");
             Directory.CreateDirectory(path);
 
-            Should.Throw<IOException>(() => PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true));
+            Should.Throw<IOException>(() => PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true, overwrite: true));
 
             Directory.GetFileSystemEntries(folder.Path).ShouldBe(new[] { path });
             Directory.Exists(path).ShouldBeTrue();
-        }
-
-        /// <summary>A fact that runs on Linux and macOS and is reported as skipped on Windows.</summary>
-        private sealed class UnixOnlyFactAttribute : FactAttribute
-        {
-            public UnixOnlyFactAttribute()
-            {
-                if (OperatingSystem.IsWindows())
-                    Skip = "File permission modes apply to Linux and macOS only.";
-            }
         }
     }
 }

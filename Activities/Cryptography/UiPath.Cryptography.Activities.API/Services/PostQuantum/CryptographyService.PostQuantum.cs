@@ -27,7 +27,7 @@ namespace UiPath.Cryptography.Activities.API
             PostQuantumHelper.EnsureMLKemSupported();
             byte[] input = File.ReadAllBytes(PostQuantumKeyFiles.ExistingPath(inputPath));
             ThrowIfOutputBlocked(outputPath, overwrite, inputPath);
-            WriteOutput(outputPath, MLKemEncryptBytes(input, recipient));
+            PostQuantumHelper.WriteOutputFile(outputPath, MLKemEncryptBytes(input, recipient), overwrite);
         }
 
         public byte[] MLKemDecryptBytes(byte[] input, PostQuantumPrivateKey recipient)
@@ -60,7 +60,7 @@ namespace UiPath.Cryptography.Activities.API
             PostQuantumHelper.EnsureMLKemSupported();
             byte[] input = File.ReadAllBytes(PostQuantumKeyFiles.ExistingPath(inputPath));
             ThrowIfOutputBlocked(outputPath, overwrite, inputPath);
-            WriteOutput(outputPath, MLKemDecryptBytes(input, recipient));
+            PostQuantumHelper.WriteOutputFile(outputPath, MLKemDecryptBytes(input, recipient), overwrite);
         }
 
         // ── Post-quantum: ML-DSA signatures ───────────────────────────────────
@@ -83,7 +83,7 @@ namespace UiPath.Cryptography.Activities.API
             PostQuantumHelper.EnsureMLDsaSupported();
             byte[] input = File.ReadAllBytes(PostQuantumKeyFiles.ExistingPath(inputPath));
             ThrowIfOutputBlocked(signaturePath, overwrite, inputPath);
-            WriteOutput(signaturePath, MLDsaSignBytes(input, signer));
+            PostQuantumHelper.WriteOutputFile(signaturePath, MLDsaSignBytes(input, signer), overwrite);
         }
 
         public bool MLDsaVerifyBytes(byte[] input, byte[] signature, PostQuantumPublicKey verifier)
@@ -147,12 +147,5 @@ namespace UiPath.Cryptography.Activities.API
                 throw PostQuantumExceptionFactory.CreateOutputFileExistsError(outputPath);
         }
 
-        private static void WriteOutput(string outputPath, byte[] bytes)
-        {
-            var directory = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
-            File.WriteAllBytes(outputPath, bytes);
-        }
     }
 }

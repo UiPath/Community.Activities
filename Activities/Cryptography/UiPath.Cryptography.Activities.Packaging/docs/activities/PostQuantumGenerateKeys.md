@@ -59,3 +59,4 @@ Creates an ML-KEM key pair (FIPS 203, for encryption) or an ML-DSA key pair (FIP
 
 - The key files are standard PEM: OpenSSL 3.5 and later read them (`openssl pkey -in mlkem_private.pem -text`).
 - On Linux and macOS the private key file is readable and writable by its owner only, also when it replaces an existing file. On Windows a new file inherits the permissions of its folder, and an existing file keeps its permissions. Protect the key with a password, a folder only the robot account can read, or both.
+- The two paths must name different files. The check compares full paths and does not follow symbolic links, junctions or hard links. With `Overwrite` off, a private key path that reaches the public key file through a link makes the activity fail and remove the public key file it just wrote. With `Overwrite` on, the private key replaces the public key file.

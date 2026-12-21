@@ -147,7 +147,7 @@ namespace UiPath.Cryptography.Activities.API
                 throw PostQuantumExceptionFactory.CreateMissingValueError(nameof(filePath));
             if (!overwrite && File.Exists(filePath))
                 throw PostQuantumExceptionFactory.CreateOutputFileExistsError(filePath);
-            PostQuantumHelper.WriteKeyFile(filePath, text, isPrivateKey);
+            PostQuantumHelper.WriteKeyFile(filePath, text, isPrivateKey, overwrite);
         }
     }
 }

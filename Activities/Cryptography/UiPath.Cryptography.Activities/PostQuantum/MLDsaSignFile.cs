@@ -112,10 +112,7 @@ namespace UiPath.Cryptography.Activities
 
                 var signature = PostQuantumHelper.MLDsaSign(File.ReadAllBytes(inputPath), privateKeyPem, password);
 
-                var directory = Path.GetDirectoryName(signaturePath);
-                if (!string.IsNullOrEmpty(directory))
-                    Directory.CreateDirectory(directory);
-                File.WriteAllBytes(signaturePath, signature);
+                PostQuantumHelper.WriteOutputFile(signaturePath, signature, Overwrite);
 
                 SignatureFile.Set(context, new CryptographyLocalItem(Path.GetFileName(signaturePath), signaturePath));
 
