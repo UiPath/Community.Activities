@@ -263,10 +263,22 @@ namespace UiPath.Cryptography.Activities.Tests
             }
             Assert.Equal(Plaintext, roundTripped);
 
-            // Negative cross-check: the BCL counterpart derives the key from UTF-8 password bytes (lines 348/373),
-            // so it cannot decrypt a blob whose key came from UTF-16 bytes — the wrong key fails PKCS7 unpadding.
-            // If the proxy default had won (the pre-fix bug), the key would be UTF-8 and this would SUCCEED.
-            Assert.Throws<CryptographicException>(() => BclOpenSslEnc.DecryptAesCbc(blob, Password, iterations, 32));
+            // Negative cross-check: the BCL counterpart derives the key from UTF-8 password bytes, so it must not
+            // recover the plaintext from a blob whose key came from UTF-16 bytes. If the proxy default had won (the
+            // pre-fix bug), the key would be UTF-8 and this decryption would return the plaintext.
+            // AES-CBC has no authentication tag, so a wrong key is caught only by the PKCS7 padding check. About
+            // 1 salt in 256 the last block looks like valid padding by chance and the call returns garbage instead
+            // of throwing. Both outcomes show the UTF-8 key does not work, so the check accepts either.
+            byte[] utf8KeyResult;
+            try
+            {
+                utf8KeyResult = BclOpenSslEnc.DecryptAesCbc(blob, Password, iterations, 32);
+            }
+            catch (CryptographicException)
+            {
+                utf8KeyResult = null;
+            }
+            Assert.NotEqual(Encoding.UTF8.GetBytes(Plaintext), utf8KeyResult);
         }
 
         [Fact]
