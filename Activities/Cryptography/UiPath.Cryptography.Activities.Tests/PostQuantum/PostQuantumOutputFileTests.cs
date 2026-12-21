@@ -2,6 +2,7 @@ using System;
 using System.Activities;
 using System.IO;
 using Shouldly;
+using UiPath.ErrorInfo;
 using Xunit;
 
 namespace UiPath.Cryptography.Activities.Tests.PostQuantum
@@ -37,6 +38,22 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
 
             PostQuantumTestSupport.AssertErrorCode(ex, ErrorCodes.PostQuantum_Sys_OutputFileExists);
             File.ReadAllText(path).ShouldBe("keep me");
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void WriteFile_WriteFailsWithoutOverwrite_KeepsWriteErrorAndLeavesNoFile(bool ownerOnly)
+        {
+            using var folder = new TempFolder();
+            var path = folder.File("out.bin");
+
+            var ex = Should.Throw<IOException>(() => PostQuantumHelper.WriteFile(
+                path, _ => throw new IOException("disk full"), ownerOnly, overwrite: false));
+
+            ex.Message.ShouldBe("disk full");
+            ex.Error().ShouldBeNull();
+            Directory.GetFileSystemEntries(folder.Path).ShouldBeEmpty();
         }
 
         [Fact]

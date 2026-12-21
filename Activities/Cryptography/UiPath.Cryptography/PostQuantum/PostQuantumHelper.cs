@@ -114,26 +114,57 @@ namespace UiPath.Cryptography
             WriteFile(path, stream => stream.Write(bytes), ownerOnly: false, overwrite);
         }
 
-        private static void WriteFile(string path, Action<Stream> write, bool ownerOnly, bool overwrite)
+        /// <summary>Writes through <paramref name="write"/>; internal so tests can make the write itself fail.</summary>
+        internal static void WriteFile(string path, Action<Stream> write, bool ownerOnly, bool overwrite)
         {
             var directory = Path.GetDirectoryName(Path.GetFullPath(path));
             Directory.CreateDirectory(directory);
 
+            if (ownerOnly && !OperatingSystem.IsWindows())
+            {
+                WriteOwnerOnlyFile(path, directory, write, overwrite);
+                return;
+            }
+
+            var stream = OpenDestination(path, overwrite);
             try
             {
-                if (!ownerOnly || OperatingSystem.IsWindows())
-                {
-                    using var stream = new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                    write(stream);
-                    return;
-                }
+                write(stream);
+                stream.Dispose();
+            }
+            catch
+            {
+                stream.Dispose();
+                // Without overwrite this run created the file, so a partial file must not block the next run.
+                if (!overwrite)
+                    TryDeleteFile(path);
+                throw;
+            }
+        }
 
-                WriteOwnerOnlyFile(path, directory, write, overwrite);
+        // The callers check for an existing file first; this covers a file that a link or another writer put at the
+        // path after that check. Only opening the destination is translated: a failure while writing keeps its own
+        // exception.
+        private static FileStream OpenDestination(string path, bool overwrite)
+        {
+            try
+            {
+                return new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write, FileShare.None);
             }
             catch (IOException) when (!overwrite && PathIsTaken(path))
             {
-                // The callers check for an existing file first; this covers a file that a link or another writer put
-                // at the path after that check.
+                throw PostQuantumExceptionFactory.CreateOutputFileExistsError(path);
+            }
+        }
+
+        private static void MoveToDestination(string tempPath, string path, bool overwrite)
+        {
+            try
+            {
+                File.Move(tempPath, path, overwrite);
+            }
+            catch (IOException) when (!overwrite && PathIsTaken(path))
+            {
                 throw PostQuantumExceptionFactory.CreateOutputFileExistsError(path);
             }
         }
@@ -159,11 +190,11 @@ namespace UiPath.Cryptography
                     write(stream);
                 }
 
-                File.Move(tempPath, path, overwrite);
+                MoveToDestination(tempPath, path, overwrite);
             }
             catch
             {
-                DeleteTemporaryFile(tempPath);
+                TryDeleteFile(tempPath);
                 throw;
             }
         }
@@ -172,8 +203,9 @@ namespace UiPath.Cryptography
         private static bool PathIsTaken(string path) =>
             File.Exists(path) || Directory.Exists(path) || new FileInfo(path).LinkTarget != null;
 
-        // A failed cleanup must not replace the exception that explains why the file was not written.
-        private static void DeleteTemporaryFile(string path)
+        // A failed cleanup must not replace the exception that explains why the file was not written. A temporary
+        // file left behind is owner-only, so it exposes nothing to other users.
+        private static void TryDeleteFile(string path)
         {
             try
             {
@@ -181,7 +213,7 @@ namespace UiPath.Cryptography
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // The temporary file is owner-only, so leaving it behind exposes nothing to other users.
+                System.Diagnostics.Trace.TraceWarning($"Could not remove '{path}' after a failed write: {ex.Message}");
             }
         }
 
