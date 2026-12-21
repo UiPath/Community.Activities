@@ -141,4 +141,11 @@
   <data name="SecurePassword" xml:space="preserve">
     <value>Folosește șnurul securizat</value>
   </data>
+  <data name="FipsNoAllowedSftpAlgorithm" xml:space="preserve">
+    <value>Sistemul de operare este în modul FIPS, iar serverul SFTP nu oferă niciun algoritm utilizat în acel mod. În modul FIPS, conexiunea utilizează numai algoritmi aprobați pentru FIPS, implementați de sistemul de operare (schimb de chei ECDH, AES, HMAC-SHA2, chei host ECDSA și RSA-SHA2) și nu utilizează: {0} sau algoritmi adăugați de o extensie.</value>
+    <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
+  </data>
+  <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
+    <value>Fișierul cheii private nu a putut fi încărcat. Sistemul de operare este în modul FIPS, în care sunt acceptate numai cheile RSA și ECDSA, fie necriptate (în format PEM, PKCS#8 sau OpenSSH), fie în format PKCS#8 criptat cu PBES2 (PBKDF2 și AES). Cheile Ed25519, cheile OpenSSH și SSH.COM criptate, cheile PEM criptate cu o frază de acces (&quot;Proc-Type: 4,ENCRYPTED&quot;) și cheile PKCS#8 criptate cu altă schemă nu sunt acceptate. Cheile RSA semnează numai cu RSA-SHA2.</value>
+  </data>
 </root>

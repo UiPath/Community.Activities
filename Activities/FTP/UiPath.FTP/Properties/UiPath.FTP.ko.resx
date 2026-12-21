@@ -141,4 +141,11 @@
   <data name="SecurePassword" xml:space="preserve">
     <value>보안 문자열 사용</value>
   </data>
+  <data name="FipsNoAllowedSftpAlgorithm" xml:space="preserve">
+    <value>운영 체제가 FIPS 모드이고 SFTP 서버가 해당 모드에서 사용되는 알고리즘을 제공하지 않습니다. FIPS 모드에서 연결은 운영 체제가 구현하는 FIPS 승인 알고리즘(ECDH 키 교환, AES, HMAC-SHA2, ECDSA 및 RSA-SHA2 호스트 키)만 사용하며 다음은 사용하지 않습니다: {0} 또는 확장에서 추가한 알고리즘.</value>
+    <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
+  </data>
+  <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
+    <value>비공개 키 파일을 로드할 수 없습니다. 운영 체제가 FIPS 모드이며, 여기서 암호화되지 않은(PEM, PKCS#8 또는 OpenSSH 형식) 또는 PBES2로 암호화된 PKCS#8 형식(PBKDF2 및 AES)의 RSA 및 ECDSA 키만 지원됩니다. Ed25519 키, 암호화된 OpenSSH 및 SSH.COM 키, 암호 구문으로 암호화된 PEM 키(&quot;Proc-Type: 4,ENCRYPTED&quot;) 및 다른 체계로 암호화된 PKCS#8 키는 지원되지 않습니다. RSA 키는 RSA-SHA2로만 서명합니다.</value>
+  </data>
 </root>

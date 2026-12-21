@@ -141,4 +141,11 @@
   <data name="SecurePassword" xml:space="preserve">
     <value>使用安全字串</value>
   </data>
+  <data name="FipsNoAllowedSftpAlgorithm" xml:space="preserve">
+    <value>作業系統處於 FIPS 模式，而 SFTP 伺服器未提供任何可在該模式下使用的演算法。在 FIPS 模式下，連線僅使用經 FIPS 核准且由作業系統實作的演算法（ECDH 金鑰交換、AES、HMAC-SHA2、ECDSA 和 RSA-SHA2 主機金鑰），且不使用：{0}，或擴充功能所新增的演算法。</value>
+    <comment>{0} is a comma-separated list of SSH algorithm names.</comment>
+  </data>
+  <data name="FipsPrivateKeyNotLoaded" xml:space="preserve">
+    <value>無法載入私密金鑰檔案。作業系統處於 FIPS 模式，在該模式下僅支援 RSA 和 ECDSA 金鑰，可以是未加密的（PEM、PKCS#8 或 OpenSSH 格式），或者是使用 PBES2（PBKDF2 和 AES）加密的 PKCS#8 格式。不支援 Ed25519 金鑰、加密的 OpenSSH 和 SSH.COM 金鑰、使用複雜密碼（&quot;Proc-Type: 4,ENCRYPTED&quot;）加密的 PEM 金鑰，以及使用其他方案加密的 PKCS#8 金鑰。RSA 金鑰僅使用 RSA-SHA2 簽署。</value>
+  </data>
 </root>

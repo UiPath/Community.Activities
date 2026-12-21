@@ -129,11 +129,9 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>数据表中提供的列数必须与 DB 表中的列数匹配。</value>
   </data>
-  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
-    <value>数据库提供程序“{0}”不可用。请安装包含该提供程序的 UiPath.Database.Activities 包。</value>
-  </data>
-  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
-    <value>数据库提供程序“{0}”已安装，但无法加载：{1}请确保 UiPath.Database.Activities 和 UiPath.Database.Core.Activities 包的版本相同。</value>
+  <data name="DatabaseProviderNotAllowedInFipsMode" xml:space="preserve">
+    <value>操作系统处于 FIPS 模式，而数据库提供程序“{0}”在操作系统经 FIPS 批准的加密机制之外执行加密，因此不会使用该提供程序。请使用内置提供程序（SQL Server、SQLite、ODBC 或 OLE DB）。</value>
+    <comment>{0} is the provider name, for example Oracle.ManagedDataAccess.Client.</comment>
   </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>连接未初始化</value>

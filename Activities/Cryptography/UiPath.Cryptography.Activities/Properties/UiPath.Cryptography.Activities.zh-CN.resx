@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="FipsComplianceWarning" xml:space="preserve">
-    <value>所选算法不具有符合 FIPS 的实现。可能无法在某些计算机上工作。</value>
+    <value>所选算法未获 FIPS 批准。在操作系统处于 FIPS 模式的计算机上，该算法会失败。</value>
   </data>
   <data name="ChaCha20Poly1305NotSupported" xml:space="preserve">
     <value>ChaCha20-Poly1305 在此平台上不受支持。请改用 AES-GCM，或在提供 ChaCha20-Poly1305 的平台上运行（带有 OpenSSL 的 Linux，或 Windows 10 1809 / Server 2019 及更高版本）。</value>

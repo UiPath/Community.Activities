@@ -129,11 +129,9 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>データテーブルで指定された列の数は、データベース テーブル内の列の数と一致する必要があります。</value>
   </data>
-  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
-    <value>データベース プロバイダー「{0}」は利用できません。このプロバイダーを含む UiPath.Database.Activities パッケージをインストールしてください。</value>
-  </data>
-  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
-    <value>データベース プロバイダー「{0}」はインストールされていますが、読み込めませんでした: {1}。UiPath.Database.Activities パッケージと UiPath.Database.Core.Activities パッケージのバージョンが同じであることを確認してください。</value>
+  <data name="DatabaseProviderNotAllowedInFipsMode" xml:space="preserve">
+    <value>オペレーティング システムが FIPS モードであり、データベース プロバイダー「{0}」はオペレーティング システムの FIPS 承認の暗号化の外部で暗号化を実行するため、使用されません。組み込みプロバイダー (SQL Server、SQLite、ODBC、または OLE DB) を使用してください。</value>
+    <comment>{0} is the provider name, for example Oracle.ManagedDataAccess.Client.</comment>
   </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>接続が初期化されていません。</value>

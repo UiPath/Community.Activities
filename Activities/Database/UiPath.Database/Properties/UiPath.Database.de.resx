@@ -129,11 +129,9 @@
   <data name="BulkInsert_NumberOfColumnsMustMatch" xml:space="preserve">
     <value>Die angegebene Anzahl von Spalten in der Datentabelle muss mit der Anzahl der Spalten in der DB-Tabelle übereinstimmen.</value>
   </data>
-  <data name="DatabaseProviderNotInstalled" xml:space="preserve">
-    <value>Der Datenbankanbieter „{0}“ ist nicht verfügbar. Installieren Sie das UiPath.Database.Activities-Paket, das ihn enthält.</value>
-  </data>
-  <data name="DatabaseProviderFailedToLoad" xml:space="preserve">
-    <value>Der Datenbankanbieter „{0}“ ist installiert, konnte aber nicht geladen werden: {1}. Stellen Sie sicher, dass die Pakete UiPath.Database.Activities und UiPath.Database.Core.Activities die gleiche Version haben.</value>
+  <data name="DatabaseProviderNotAllowedInFipsMode" xml:space="preserve">
+    <value>Das Betriebssystem befindet sich im FIPS-Modus, und der Datenbankanbieter „{0}“ führt die Verschlüsselung außerhalb der vom Betriebssystem genehmigten FIPS-Kryptografie durch; daher wird er nicht verwendet. Verwenden Sie einen integrierten Anbieter (SQL Server, SQLite, ODBC oder OLE DB).</value>
+    <comment>{0} is the provider name, for example Oracle.ManagedDataAccess.Client.</comment>
   </data>
   <data name="ConnectionNotInitialized" xml:space="preserve">
     <value>Die Verbindung ist nicht initialisiert.</value>
