@@ -176,7 +176,8 @@ namespace UiPath.Cryptography
         [UnsupportedOSPlatform("windows")]
         private static void WriteOwnerOnlyFile(string path, string directory, Action<Stream> write, bool overwrite)
         {
-            var tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+            // The name does not include the target's name, so a target name of the maximum length still works.
+            var tempPath = Path.Combine(directory, $".pqc-{Guid.NewGuid():N}.tmp");
             try
             {
                 using (var stream = new FileStream(tempPath, new FileStreamOptions

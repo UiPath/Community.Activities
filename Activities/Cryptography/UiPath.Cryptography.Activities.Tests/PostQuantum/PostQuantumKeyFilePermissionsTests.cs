@@ -29,6 +29,19 @@ namespace UiPath.Cryptography.Activities.Tests.PostQuantum
         }
 
         [UnixOnlyFact]
+        public void WriteKeyFile_PrivateKeyWithLongestFileName_IsWritten()
+        {
+            using var folder = new TempFolder();
+            var path = folder.File(new string('k', 251) + ".pem");
+
+            PostQuantumHelper.WriteKeyFile(path, "new key", isPrivateKey: true, overwrite: false);
+
+            File.ReadAllText(path).ShouldBe("new key");
+            File.GetUnixFileMode(path).ShouldBe(OwnerOnly);
+            Directory.GetFileSystemEntries(folder.Path).ShouldBe(new[] { path });
+        }
+
+        [UnixOnlyFact]
         public void WriteKeyFile_PrivateKeyOverReadableFile_LeavesOwnerOnlyFile()
         {
             using var folder = new TempFolder();
