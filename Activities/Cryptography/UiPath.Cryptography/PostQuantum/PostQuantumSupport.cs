@@ -35,10 +35,16 @@ namespace UiPath.Cryptography.PostQuantum
             lock (OverrideLock)
             {
                 var scope = new OverrideScope(_mlKemOverride, _mlDsaOverride);
-                _mlKemOverride = mlKem;
-                _mlDsaOverride = mlDsa;
+                SetOverrides(mlKem, mlDsa);
                 return scope;
             }
+        }
+
+        // Callers hold OverrideLock.
+        private static void SetOverrides(bool? mlKem, bool? mlDsa)
+        {
+            _mlKemOverride = mlKem;
+            _mlDsaOverride = mlDsa;
         }
 
         private sealed class OverrideScope : IDisposable
@@ -60,8 +66,7 @@ namespace UiPath.Cryptography.PostQuantum
                     if (_disposed)
                         return;
 
-                    _mlKemOverride = _previousMLKem;
-                    _mlDsaOverride = _previousMLDsa;
+                    SetOverrides(_previousMLKem, _previousMLDsa);
                     _disposed = true;
                 }
             }

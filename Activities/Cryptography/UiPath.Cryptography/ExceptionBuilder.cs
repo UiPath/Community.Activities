@@ -39,8 +39,8 @@ namespace UiPath.Cryptography
 
             var errorCodeKey = StripClassName(codeFieldName);
 
-            _title = Resources.ResourceManager.GetString($"{ErrorTitleResourcePrefix}{errorCodeKey}") ?? throw new MissingErrorResourceException(code);
-            _detail = Resources.ResourceManager.GetString($"{ErrorDetailResourcePrefix}{errorCodeKey}") ?? throw new MissingErrorResourceException(code);
+            _title = Resources.ResourceManager.GetString($"{ErrorTitleResourcePrefix}{errorCodeKey}") ?? throw MissingErrorResources(code);
+            _detail = Resources.ResourceManager.GetString($"{ErrorDetailResourcePrefix}{errorCodeKey}") ?? throw MissingErrorResources(code);
             _category = DetermineCategoryFromErrorCodeKey(errorCodeKey);
 
             return this;
@@ -94,13 +94,11 @@ namespace UiPath.Cryptography
             var lastDot = input.LastIndexOf('.');
             return lastDot >= 0 ? input.Substring(lastDot + 1) : input;
         }
-    }
 
-    internal class MissingErrorResourceException : Exception
-    {
-        public MissingErrorResourceException(string code)
-            : base($"Missing error resources for code: '{code}'. Ensure that the resource files contain entries for the error title and detail.")
-        {
-        }
+        // A missing title or detail resource is a mistake in this package, not in the workflow, like the other
+        // InvalidOperationException cases of this builder. ErrorCodesResourcesTests catches it before release.
+        private static InvalidOperationException MissingErrorResources(string code) =>
+            new InvalidOperationException(
+                $"Missing error resources for code: '{code}'. Ensure that the resource files contain entries for the error title and detail.");
     }
 }
