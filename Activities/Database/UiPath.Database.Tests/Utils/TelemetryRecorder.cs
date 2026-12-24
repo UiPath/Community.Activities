@@ -50,7 +50,7 @@ namespace UiPath.Database.Tests.Utils
 
         private sealed class RecordingService : TelemetryServiceBase
         {
-            private readonly ITelemetryClient _client = CreateClient();
+            private readonly TelemetryClientBuilder.TelemetryClient _client = CreateClient();
 
             public override bool IsEnabled => true;
 
@@ -61,7 +61,7 @@ namespace UiPath.Database.Tests.Utils
             protected override void TrackEventInternal(BasicEvent basicEvent) => _client.TrackEvent(basicEvent);
 
             // Same configuration as TelemetryProvider.GetTelemetryClient, with the recording outlet.
-            private static ITelemetryClient CreateClient()
+            private static TelemetryClientBuilder.TelemetryClient CreateClient()
             {
                 const string outletName = "Recording";
                 var configuration = new TelemetryConfiguration
