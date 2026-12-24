@@ -192,6 +192,7 @@ namespace UiPath.Database.Tests
         [Theory]
         [InlineData(50001)] // SQL Server
         [InlineData(20001)] // Oracle
+        [InlineData(-20001)] // Oracle, from a driver that keeps the sign of ORA-20001
         public void OdbcNumberChosenByAProcedure_IsNotSentButTheSqlStateIs(int number)
         {
             var sent = SendThroughDatabaseConnect(ProviderExceptions.Odbc(number, "42000", TableValue));
@@ -200,14 +201,37 @@ namespace UiPath.Database.Tests
         }
 
         [Theory]
-        [InlineData(19999)]
-        [InlineData(21000)]
+        [InlineData(20000)] // SQL Server has replication errors in the range that is user-defined in Oracle
+        [InlineData(20999)]
         [InlineData(49999)]
-        public void NumberNextToTheUserDefinedRanges_IsSent(int number)
+        public void SqlServerBuiltInNumber_IsSent(int number)
         {
             var sent = SendThroughDatabaseConnect(ProviderExceptions.SqlServer(number, TableValue));
 
             Assert.Contains($"\"{RemovedMessage} Microsoft.Data.SqlClient.SqlException {number}\"", sent);
+        }
+
+        [Theory]
+        [InlineData(19999)]
+        [InlineData(21000)]
+        [InlineData(50000)] // the Oracle driver has its own errors from 50000 up, such as the connection timeout
+        public void OracleBuiltInNumber_IsSent(int number)
+        {
+            var sent = SendThroughDatabaseConnect(ProviderExceptions.Oracle(number, TableValue));
+
+            Assert.Contains($"\"{RemovedMessage} Oracle.ManagedDataAccess.Client.OracleException {number}\"", sent);
+        }
+
+        [Theory]
+        [InlineData(19999)]
+        [InlineData(21000)]
+        [InlineData(49999)]
+        [InlineData(int.MinValue)]
+        public void OdbcNumberOutsideBothRanges_IsSent(int number)
+        {
+            var sent = SendThroughDatabaseConnect(ProviderExceptions.Odbc(number, "42000", TableValue));
+
+            Assert.Contains($"\"{RemovedMessage} System.Data.Odbc.OdbcException {number} SQLSTATE 42000\"", sent);
         }
 
         [Fact]

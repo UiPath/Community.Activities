@@ -118,7 +118,7 @@ namespace UiPath.Database.Activities
             var sqlState = exception.SqlState ?? GetValue(firstError, "SQLState") as string;
 
             var code = string.Empty;
-            if (number != null && !IsUserDefined(number.Value))
+            if (number != null && !IsUserDefined(exception, number.Value))
                 code += " " + number.Value.ToString(CultureInfo.InvariantCulture);
             if (sqlState != null && KnownSqlStates.Contains(sqlState))
                 code += " SQLSTATE " + sqlState;
@@ -129,9 +129,22 @@ namespace UiPath.Database.Activities
         /// <summary>
         /// Whether the number is in a range where a stored procedure chooses it, so it can be a value from a table:
         /// 50000 and above in SQL Server (THROW), 20000 to 20999 in Oracle (RAISE_APPLICATION_ERROR).
-        /// Both ranges apply to every provider, because ODBC and OLE DB do not tell which database is behind them.
+        /// Each of the two has built-in errors in the other's range. Both ranges apply to the other providers, because
+        /// ODBC and OLE DB do not tell which database is behind them.
         /// </summary>
-        private static bool IsUserDefined(int number) => number >= 50000 || (number >= 20000 && number <= 20999);
+        private static bool IsUserDefined(DbException exception, int number)
+        {
+            var isSqlServerRange = number >= 50000;
+            // The absolute value, because the error is raised as -20001 and a driver can keep the sign.
+            var isOracleRange = Math.Abs((long)number) is >= 20000 and <= 20999;
+
+            return exception.GetType().Name switch
+            {
+                "SqlException" => isSqlServerRange,
+                "OracleException" => isOracleRange,
+                _ => isSqlServerRange || isOracleRange
+            };
+        }
 
         private static object GetValue(object source, string propertyName) =>
             source?.GetType().GetProperty(propertyName)?.GetValue(source);
