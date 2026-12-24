@@ -5,10 +5,12 @@ using System.Data;
 using System.Data.Common;
 using System.Data.OleDb;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Microsoft.Data.Sqlite;
 using Moq;
 using UiPath.Database.Activities;
 using UiPath.Database.Tests.Utils;
+using UiPath.Shared.Telemetry.Contracts;
 using Xunit;
 
 namespace UiPath.Database.Tests
@@ -166,6 +168,73 @@ namespace UiPath.Database.Tests
             Assert.Contains($"\"{RemovedMessage}\"", sent);
         }
 
+        [Theory]
+        [InlineData(50000)]
+        [InlineData(50001)]
+        [InlineData(int.MaxValue)]
+        public void SqlServerNumberChosenByAProcedure_IsNotSent(int number)
+        {
+            var sent = SendThroughDatabaseConnect(ProviderExceptions.SqlServer(number, TableValue));
+
+            Assert.Contains($"\"{RemovedMessage}\"", sent);
+        }
+
+        [Theory]
+        [InlineData(20000)]
+        [InlineData(20999)]
+        public void OracleNumberChosenByAProcedure_IsNotSent(int number)
+        {
+            var sent = SendThroughDatabaseConnect(ProviderExceptions.Oracle(number, TableValue));
+
+            Assert.Contains($"\"{RemovedMessage}\"", sent);
+        }
+
+        [Theory]
+        [InlineData(50001)] // SQL Server
+        [InlineData(20001)] // Oracle
+        public void OdbcNumberChosenByAProcedure_IsNotSentButTheSqlStateIs(int number)
+        {
+            var sent = SendThroughDatabaseConnect(ProviderExceptions.Odbc(number, "42000", TableValue));
+
+            Assert.Contains($"\"{RemovedMessage} System.Data.Odbc.OdbcException SQLSTATE 42000\"", sent);
+        }
+
+        [Theory]
+        [InlineData(19999)]
+        [InlineData(21000)]
+        [InlineData(49999)]
+        public void NumberNextToTheUserDefinedRanges_IsSent(int number)
+        {
+            var sent = SendThroughDatabaseConnect(ProviderExceptions.SqlServer(number, TableValue));
+
+            Assert.Contains($"\"{RemovedMessage} Microsoft.Data.SqlClient.SqlException {number}\"", sent);
+        }
+
+        [Fact]
+        public void InnerExceptionSharedByTwoExceptions_IsReadOnce()
+        {
+            var shared = new CountingException(TableValue);
+            var aggregate = new AggregateException(new ArgumentException(TableValue, shared), new FormatException(TableValue, shared));
+
+            var sent = SendThroughDatabaseConnect(aggregate, aggregate.InnerException);
+
+            Assert.Contains($"\"{RemovedMessage} {typeof(CountingException).FullName} 7\"", sent);
+            Assert.Equal(1, shared.Reads);
+        }
+
+        [Fact]
+        public void UnexpectedFailureInTheHandler_StillRemovesTheMessage()
+        {
+            // Without its exception the data makes the search for error numbers fail.
+            var data = (ActivityExceptionData)RuntimeHelpers.GetUninitializedObject(typeof(ActivityExceptionData));
+            data.Message = TableValue;
+
+            var failure = Record.Exception(() => new DatabaseActivityTelemetryHandler().PreProcessException(data));
+
+            Assert.Null(failure);
+            Assert.Equal(RemovedMessage, data.Message);
+        }
+
         [Fact]
         public void ErrorNumberThatCannotBeRead_StillRemovesTheMessageAndKeepsTheWorkflowException()
         {
@@ -293,6 +362,24 @@ namespace UiPath.Database.Tests
             }
 
             public override string SqlState { get; }
+        }
+
+        private sealed class CountingException : DbException
+        {
+            public CountingException(string message) : base(message)
+            {
+            }
+
+            public int Reads { get; private set; }
+
+            public int Number
+            {
+                get
+                {
+                    Reads++;
+                    return 7;
+                }
+            }
         }
 
         private sealed class UnreadableNumberException : DbException

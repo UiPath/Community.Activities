@@ -41,25 +41,39 @@ namespace UiPath.Database.Activities
         /// </summary>
         public override void PreProcessException(ActivityExceptionData exceptionData)
         {
-            var errorCodes = Flatten(exceptionData.Exception)
-                .OfType<DbException>()
-                .Select(TryGetErrorCode)
-                .Where(code => code != null)
-                .Distinct()
-                .Take(MaxErrorCodes)
-                .ToList();
+            // First, so that the message is gone even if reading the error codes fails.
+            exceptionData.Message = RemovedMessage;
+            try
+            {
+                var errorCodes = Flatten(exceptionData.Exception)
+                    .OfType<DbException>()
+                    .Select(TryGetErrorCode)
+                    .Where(code => code != null)
+                    .Distinct()
+                    .Take(MaxErrorCodes)
+                    .ToList();
 
-            exceptionData.Message = errorCodes.Count == 0 ? RemovedMessage : $"{RemovedMessage} {string.Join("; ", errorCodes)}";
+                if (errorCodes.Count > 0)
+                    exceptionData.Message = $"{RemovedMessage} {string.Join("; ", errorCodes)}";
+            }
+            catch (Exception)
+            {
+                // The codes are optional. An exception from here would replace the one the workflow must receive.
+            }
         }
 
-        /// <summary>The exception followed by its inner exceptions, level by level.</summary>
+        /// <summary>The exception followed by its inner exceptions, level by level, each one once.</summary>
         private static IEnumerable<Exception> Flatten(Exception exception)
         {
+            var visited = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
             var pending = new Queue<Exception>();
             pending.Enqueue(exception);
             while (pending.Count > 0)
             {
                 var current = pending.Dequeue();
+                if (!visited.Add(current))
+                    continue;
+
                 yield return current;
 
                 if (current is AggregateException aggregate)
@@ -82,13 +96,13 @@ namespace UiPath.Database.Activities
             }
             catch (Exception)
             {
-                // The number is optional. An exception from here would replace the one the workflow must receive.
+                // One unreadable number must not drop the numbers of the other exceptions.
                 return null;
             }
         }
 
         /// <summary>
-        /// The exception type with the provider's error number and known SQLSTATE, or null when it has neither.
+        /// The exception type with the provider's own error number and known SQLSTATE, or null when it has neither.
         /// The members are read by name, so no provider assembly is loaded for it and other providers work too.
         /// </summary>
         private static string GetErrorCode(DbException exception)
@@ -104,13 +118,20 @@ namespace UiPath.Database.Activities
             var sqlState = exception.SqlState ?? GetValue(firstError, "SQLState") as string;
 
             var code = string.Empty;
-            if (number != null)
+            if (number != null && !IsUserDefined(number.Value))
                 code += " " + number.Value.ToString(CultureInfo.InvariantCulture);
             if (sqlState != null && KnownSqlStates.Contains(sqlState))
                 code += " SQLSTATE " + sqlState;
 
             return code.Length == 0 ? null : exception.GetType().FullName + code;
         }
+
+        /// <summary>
+        /// Whether the number is in a range where a stored procedure chooses it, so it can be a value from a table:
+        /// 50000 and above in SQL Server (THROW), 20000 to 20999 in Oracle (RAISE_APPLICATION_ERROR).
+        /// Both ranges apply to every provider, because ODBC and OLE DB do not tell which database is behind them.
+        /// </summary>
+        private static bool IsUserDefined(int number) => number >= 50000 || (number >= 20000 && number <= 20999);
 
         private static object GetValue(object source, string propertyName) =>
             source?.GetType().GetProperty(propertyName)?.GetValue(source);
